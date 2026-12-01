@@ -211,7 +211,7 @@ func TestReturningVisitorsAreCounted(t *testing.T) {
 	a.Visit(r, "Acme", false) // within 30 minutes: counted, not announced
 	now = now.Add(time.Hour)
 	a.Visit(r, "Acme", false)
-	a.Visit(visitReq("GET", "/", chromeMac, "81.2.69.200:5000"), "", false)
+	a.Visit(visitReq("GET", "/for/acme", chromeMac, "81.2.69.200:5000"), "", false)
 	if len(a.queue) != 3 {
 		t.Fatalf("queued %d, want 3", len(a.queue))
 	}
@@ -252,20 +252,20 @@ func TestVisitFilters(t *testing.T) {
 		r      *http.Request
 		queued bool
 	}{
-		{"page", visitReq("GET", "/", chromeMac, "81.2.69.142:5000"), true},
+		{"home page", visitReq("GET", "/", chromeMac, "81.2.69.142:5000"), false},
 		{"letter", visitReq("GET", "/for/acme", chromeMac, "81.2.69.142:5000"), true},
 		{"head", visitReq("HEAD", "/for/acme", chromeMac, "81.2.69.143:5000"), false},
 		{"post", visitReq("POST", "/for/acme", chromeMac, "81.2.69.143:5000"), false},
 		{"asset", visitReq("GET", "/static/abc/app.js", chromeMac, "81.2.69.143:5000"), false},
 		{"robots", visitReq("GET", "/robots.txt", chromeMac, "81.2.69.143:5000"), false},
 		{"deeper", visitReq("GET", "/for/acme/x", chromeMac, "81.2.69.143:5000"), false},
-		{"googlebot", visitReq("GET", "/", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "81.2.69.143:5000"), false},
-		{"preview", visitReq("GET", "/", "TelegramBot (like TwitterBot)", "81.2.69.143:5000"), false},
-		{"curl", visitReq("GET", "/", "curl/8.4.0", "81.2.69.143:5000"), false},
-		{"no agent", visitReq("GET", "/", "", "81.2.69.143:5000"), false},
-		{"headless", visitReq("GET", "/", strings.Replace(chromeMac, "Chrome/", "HeadlessChrome/", 1), "81.2.69.143:5000"), false},
-		{"ignored", visitReq("GET", "/", chromeMac, "203.0.113.7:5000"), false},
-		{"ignored range", visitReq("GET", "/", chromeMac, "10.1.2.3:5000"), false},
+		{"googlebot", visitReq("GET", "/for/acme", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "81.2.69.143:5000"), false},
+		{"preview", visitReq("GET", "/for/acme", "TelegramBot (like TwitterBot)", "81.2.69.143:5000"), false},
+		{"curl", visitReq("GET", "/for/acme", "curl/8.4.0", "81.2.69.143:5000"), false},
+		{"no agent", visitReq("GET", "/for/acme", "", "81.2.69.143:5000"), false},
+		{"headless", visitReq("GET", "/for/acme", strings.Replace(chromeMac, "Chrome/", "HeadlessChrome/", 1), "81.2.69.143:5000"), false},
+		{"ignored", visitReq("GET", "/for/acme", chromeMac, "203.0.113.7:5000"), false},
+		{"ignored range", visitReq("GET", "/for/acme", chromeMac, "10.1.2.3:5000"), false},
 	}
 	for _, c := range cases {
 		before := len(a.queue)
@@ -278,7 +278,7 @@ func TestVisitFilters(t *testing.T) {
 
 func TestVisitTrustsTheProxyOnlyWhenTold(t *testing.T) {
 	a := testAlerts(t, "", "203.0.113.7")
-	r := visitReq("GET", "/", chromeMac, "127.0.0.1:5000")
+	r := visitReq("GET", "/for/acme", chromeMac, "127.0.0.1:5000")
 	r.Header.Set("X-Forwarded-For", "203.0.113.7, 127.0.0.1")
 	a.Visit(r, "", true)
 	if len(a.queue) != 0 {
@@ -297,7 +297,7 @@ func TestVisitRateLimitAndFullQueue(t *testing.T) {
 	r := visitReq("GET", "/for/acme", chromeMac, "81.2.69.142:5000")
 	a.Visit(r, "Acme", false)
 	a.Visit(r, "Acme", false)
-	a.Visit(visitReq("GET", "/", chromeMac, "81.2.69.142:5000"), "", false) // another page counts apart
+	a.Visit(visitReq("GET", "/for/beta", chromeMac, "81.2.69.142:5000"), "Beta", false) // another page counts apart
 	if len(a.queue) != 2 {
 		t.Fatalf("queued %d, want 2", len(a.queue))
 	}
@@ -309,7 +309,7 @@ func TestVisitRateLimitAndFullQueue(t *testing.T) {
 		t.Fatalf("after 31 minutes queued %d, want 3", len(a.queue))
 	}
 	for i := 0; i < alertQueue+10; i++ {
-		a.Visit(visitReq("GET", "/", chromeMac, fmt.Sprintf("198.51.100.%d:1", i)), "", false)
+		a.Visit(visitReq("GET", "/for/acme", chromeMac, fmt.Sprintf("198.51.100.%d:1", i)), "", false)
 	}
 	if len(a.queue) != alertQueue {
 		t.Fatalf("queue holds %d, want it capped at %d", len(a.queue), alertQueue)

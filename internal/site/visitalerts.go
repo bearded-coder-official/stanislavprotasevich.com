@@ -142,10 +142,8 @@ func (a *VisitAlerts) Visit(r *http.Request, company string, trustProxy bool) {
 	}
 }
 
+// isPagePath: only the pages written for one company are announced; the home page is not (owner, 2026-12-01).
 func isPagePath(p string) bool {
-	if p == "/" {
-		return true
-	}
 	slug, ok := strings.CutPrefix(p, "/for/")
 	return ok && slug != "" && !strings.Contains(slug, "/")
 }
