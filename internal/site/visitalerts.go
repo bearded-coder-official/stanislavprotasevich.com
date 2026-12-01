@@ -338,21 +338,38 @@ func formatVisit(v pageVisit, g geoInfo, loc *time.Location) string {
 			lines = append(lines, icon+" "+strings.Join(p, " · "))
 		}
 	}
+	gap := func() {
+		if len(lines) > 0 && lines[len(lines)-1] != "" {
+			lines = append(lines, "")
+		}
+	}
 
-	// Who and where they landed.
-	// A profile page is named by its company ("opened Eyeline"); the path only when it has none.
-	page := esc(v.Path)
-	switch {
-	case v.Path == "/":
-		page = "the public page"
-	case v.Company != "":
-		page = esc(v.Company)
+	// Who, and which page: "Someone on the Eyeline page", with the page as a tag to search by.
+	page, tag := "the home page", "home"
+	if v.Path != "/" {
+		slug := strings.Trim(strings.TrimPrefix(v.Path, "/for/"), "/")
+		name := v.Company
+		if name == "" {
+			name = slug
+		}
+		page = "the " + esc(name) + " page"
+		tag = hashtag(slug)
 	}
-	if who := g.company(); who != "" {
-		lines = append(lines, "🏢 <b>"+esc(who)+" opened "+page+"</b>")
+	who := g.company()
+	if who != "" {
+		lines = append(lines, "🏢 <b>"+esc(who)+" on "+page+"</b>")
 	} else {
-		lines = append(lines, "👀 <b>Someone opened "+page+"</b>")
+		lines = append(lines, "👀 <b>Someone on "+page+"</b>")
 	}
+	tags := []string{"#" + tag}
+	if who != "" {
+		tags = append(tags, "#"+hashtag(who))
+	}
+	if v.Count > 1 {
+		tags = append(tags, "#returning")
+	}
+	lines = append(lines, strings.Join(tags, " "))
+	gap()
 
 	// Where they are and what time it is there and here.
 	here := v.Time.In(loc)
@@ -372,17 +389,13 @@ func formatVisit(v pageVisit, g geoInfo, loc *time.Location) string {
 			when = there.Format("15:04") + " there, " + when
 		}
 	}
-	place := strings.Join(nonEmpty(g.City, first(g.Regions)), ", ")
-	if place == "" {
-		place = g.Country
+	place := strings.Join(nonEmpty(g.City, first(g.Regions), g.Country), ", ")
+	if f := flag(g.CountryCode); f != "🏳" && place != "" {
+		place += " " + f
 	}
-	icon := "🕒"
-	if f := flag(g.CountryCode); f != "🏳" {
-		icon = f
-	} else if place != "" {
-		icon = "📍"
-	}
-	add(icon, esc(place), when)
+	add("📍", esc(place))
+	add("🕒", when)
+	gap()
 
 	// The network and the device.
 	network := firstOf(g.ISP, firstOf(g.Org, g.ASOrg))
@@ -396,12 +409,11 @@ func formatVisit(v pageVisit, g geoInfo, loc *time.Location) string {
 	}
 	add("🛰", esc(network), asn, mobile)
 	br, sys, dev := parseUA(v.UA)
-	device := strings.Join(nonEmpty(noVersion(br), strings.Join(nonEmpty(noVersion(sys), dev), ", ")), " on ")
-	from := ""
+	add("💻", esc(strings.Join(nonEmpty(noVersion(br), strings.Join(nonEmpty(noVersion(sys), dev), ", ")), " on ")))
+	add("🗣", esc(languages(v.Lang)))
 	if h := refHost(v.Referrer); h != "" {
-		from = "from " + esc(h)
+		add("↪️", "from "+esc(h))
 	}
-	add("💻", esc(device), esc(languages(v.Lang)), from)
 
 	// A returning address.
 	if v.Count > 1 {
@@ -411,8 +423,10 @@ func formatVisit(v pageVisit, g geoInfo, loc *time.Location) string {
 		} else {
 			n += ", first on " + f.Format("Mon 2 Jan")
 		}
+		gap()
 		add("🔁", n)
 	}
+	gap()
 
 	// The raw details, folded.
 	var raw []string
@@ -447,7 +461,27 @@ func formatVisit(v pageVisit, g geoInfo, loc *time.Location) string {
 	}
 	rawLine("Postal", esc(g.Postal), area, metro)
 	rawLine("Page", "<code>"+esc(v.Path)+"</code>", here.Format("Mon 2 Jan, 15:04"))
-	return strings.Join(lines, "\n") + "\n<blockquote expandable>" + strings.Join(raw, "\n") + "</blockquote>"
+	return strings.Join(lines, "\n") + "<blockquote expandable>" + strings.Join(raw, "\n") + "</blockquote>"
+}
+
+// hashtag makes a Telegram tag from a name: lower case letters, digits and underscores only.
+func hashtag(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(s) {
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case r == ' ' || r == '-' || r == '_' || r == '.':
+			if b.Len() > 0 && !strings.HasSuffix(b.String(), "_") {
+				b.WriteByte('_')
+			}
+		}
+	}
+	t := strings.Trim(b.String(), "_")
+	if t == "" {
+		return "page"
+	}
+	return t
 }
 
 func first(s []string) string {

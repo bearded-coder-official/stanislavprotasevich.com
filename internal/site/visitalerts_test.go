@@ -43,10 +43,16 @@ var (
 		geoInfo{CountryCode: "US", Country: "United States", City: "Los Gatos", Regions: []string{"California"}, Postal: "95032",
 			TimeZone: "America/Los_Angeles", Lat: 37.2266, Lon: -121.9746, HasLoc: true, Radius: 10, Metro: 807,
 			ASN: 7922, ASOrg: "COMCAST-7922", ISP: "Comcast Business", Org: "Netflix"},
-		`🏢 <b>Netflix opened Eyeline</b>
-🇺🇸 Los Gatos, California · 15:05 there and in Vancouver
+		`🏢 <b>Netflix on the Eyeline page</b>
+#eyeline #netflix
+
+📍 Los Gatos, California, United States 🇺🇸
+🕒 15:05 there and in Vancouver
+
 🛰 Comcast Business · AS7922
-💻 Chrome on macOS, desktop · en-US · from linkedin.com
+💻 Chrome on macOS, desktop
+🗣 en-US
+↪️ from linkedin.com
 <blockquote expandable><i>IP</i> <code>69.53.224.10</code>
 <i>ASN</i> 7922 · COMCAST-7922
 <i>Org</i> Netflix
@@ -65,10 +71,16 @@ var (
 		geoInfo{CountryCode: "GB", Country: "United Kingdom", City: "London", Regions: []string{"England", "Greater London"}, Postal: "EC1A",
 			TimeZone: "Europe/London", Lat: 51.5164, Lon: -0.093, HasLoc: true, Radius: 20,
 			ASN: 2856, ASOrg: "British Telecommunications PLC", ISP: "BT", Org: "BT"},
-		`👀 <b>Someone opened Eyeline</b>
-🇬🇧 London, England · 23:05 there, 15:05 in Vancouver
+		`👀 <b>Someone on the Eyeline page</b>
+#eyeline #returning
+
+📍 London, England, United Kingdom 🇬🇧
+🕒 23:05 there, 15:05 in Vancouver
+
 🛰 BT · AS2856
-💻 Safari on iOS, phone · en-GB
+💻 Safari on iOS, phone
+🗣 en-GB
+
 🔁 2nd visit today
 <blockquote expandable><i>IP</i> <code>86.128.4.20</code>
 <i>ASN</i> 2856 · British Telecommunications PLC
@@ -87,10 +99,17 @@ var (
 		geoInfo{CountryCode: "CA", Country: "Canada", City: "Vancouver", Regions: []string{"British Columbia"}, Postal: "V5T",
 			TimeZone: "America/Vancouver", Lat: 49.2643, Lon: -123.0961, HasLoc: true, Radius: 5,
 			ASN: 6327, ASOrg: "SHAW", ISP: "Shaw Communications", Org: "Shaw Communications"},
-		`👀 <b>Someone opened the public page</b>
-🇨🇦 Vancouver, British Columbia · 15:05 there and in Vancouver
+		`👀 <b>Someone on the home page</b>
+#home #returning
+
+📍 Vancouver, British Columbia, Canada 🇨🇦
+🕒 15:05 there and in Vancouver
+
 🛰 Shaw Communications · AS6327
-💻 Firefox on Windows, desktop · ru-RU, en · from google.com
+💻 Firefox on Windows, desktop
+🗣 ru-RU, en
+↪️ from google.com
+
 🔁 3rd visit, first on Mon 13 Jul
 <blockquote expandable><i>IP</i> <code>24.80.0.1</code>
 <i>ASN</i> 6327 · SHAW
@@ -131,8 +150,8 @@ func TestFormatVisitEscapes(t *testing.T) {
 	}
 	g.MobileCC = "" // off a carrier, the organization leads
 	got += "\n" + formatVisit(v, g, time.UTC)
-	for _, want := range []string{"<b>Someone opened &lt;AT&amp;T&gt; &#34;Labs&#34;</b>", "&lt;1&gt;/&amp;2",
-		"<b>&lt;Evil&gt; &amp; Sons opened &lt;AT&amp;T&gt; &#34;Labs&#34;</b>", "&lt;Van&gt;, B&amp;C", "from a&amp;b.com"} {
+	for _, want := range []string{"<b>Someone on the &lt;AT&amp;T&gt; &#34;Labs&#34; page</b>", "&lt;1&gt;/&amp;2",
+		"<b>&lt;Evil&gt; &amp; Sons on the &lt;AT&amp;T&gt; &#34;Labs&#34; page</b>", "&lt;Van&gt;, B&amp;C", "from a&amp;b.com"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}
@@ -144,19 +163,19 @@ func TestFormatVisitEscapes(t *testing.T) {
 
 func TestFormatVisitLeavesOutWhatIsUnknown(t *testing.T) {
 	got := formatVisit(pageVisit{Time: time.Unix(0, 0), Path: "/", IP: "2001:db8::1", UA: safariPhone}, geoInfo{}, time.UTC)
-	want := "👀 <b>Someone opened the public page</b>\n🕒 00:00 in UTC\n💻 Safari on iOS, phone\n" +
+	want := "👀 <b>Someone on the home page</b>\n#home\n\n🕒 00:00 in UTC\n\n💻 Safari on iOS, phone\n" +
 		"<blockquote expandable><i>IP</i> <code>2001:db8::1</code>\n<i>Page</i> <code>/</code> · Thu 1 Jan, 00:00</blockquote>"
 	if got != want {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}
 	// A letter whose company is unknown names the path.
-	if got := formatVisit(pageVisit{Time: goldenAt, Path: "/for/acme"}, geoInfo{}, time.UTC); !strings.HasPrefix(got, "👀 <b>Someone opened /for/acme</b>") {
+	if got := formatVisit(pageVisit{Time: goldenAt, Path: "/for/acme"}, geoInfo{}, time.UTC); !strings.HasPrefix(got, "👀 <b>Someone on the acme page</b>\n#acme") {
 		t.Errorf("got:\n%s", got)
 	}
 	// One emoji at most per line, and none inside the folded details.
 	head, _, _ := strings.Cut(formatVisit(goldenPublic.v, goldenPublic.g, time.UTC), "<blockquote")
 	for _, l := range strings.Split(strings.TrimSpace(head), "\n") {
-		if _, rest, _ := strings.Cut(l, " "); strings.ContainsAny(rest, "🏢👀🕒📍🛰💻🔁🇨🇦") {
+		if _, rest, _ := strings.Cut(l, " "); strings.ContainsAny(rest, "🏢👀🕒📍🛰💻🔁") {
 			t.Errorf("more than one emoji: %q", l)
 		}
 	}
@@ -315,7 +334,7 @@ func TestAlertIsSentToTelegram(t *testing.T) {
 		if path != "/bot123:SECRET/sendMessage" || f.Get("chat_id") != "-100042" || f.Get("parse_mode") != "HTML" {
 			t.Fatalf("request: %s %v", path, f)
 		}
-		for _, want := range []string{"Someone opened Acme</b>", "🇨🇦 Vancouver, British Columbia", "±20 km"} {
+		for _, want := range []string{"Someone on the Acme page</b>", "#acme", "Vancouver, British Columbia, Canada 🇨🇦", "±20 km"} {
 			if !strings.Contains(f.Get("text"), want) {
 				t.Errorf("missing %q in:\n%s", want, f.Get("text"))
 			}
