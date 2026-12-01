@@ -86,6 +86,10 @@ func (l *visitLog) visitor(r *http.Request, now time.Time, trustProxy bool) stri
 
 func clientIP(r *http.Request, trustProxy bool) string {
 	if trustProxy {
+		// Behind Cloudflare the visitor's address is in CF-Connecting-IP; the router only admits Cloudflare's addresses.
+		if cf := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); cf != "" {
+			return cf
+		}
 		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
 			return strings.TrimSpace(strings.Split(xff, ",")[0])
 		}

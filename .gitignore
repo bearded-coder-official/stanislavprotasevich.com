@@ -26,3 +26,6 @@
 /content/*/profiles/*.json
 !/content/*/profiles/default.json
 !/content/*/profiles/example.json
+
+# deploy secrets on the server
+/deploy/site.env
