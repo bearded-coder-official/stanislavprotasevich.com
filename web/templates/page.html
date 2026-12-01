@@ -44,19 +44,24 @@
 <title>{{.Title}}</title>
 <meta name="description" content="{{.Description}}">
 {{if .P.NoIndex}}<meta name="robots" content="{{.Robots}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_CA">
 <meta property="og:site_name" content="{{.Site.Person.Name}}">
 <meta property="og:title" content="{{.Title}}">
 <meta property="og:description" content="{{.Description}}">
 <meta property="og:image" content="{{.ShareImage}}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="{{.Site.Person.Name}}, software engineer, in a dark studio">
-<meta name="twitter:card" content="summary_large_image">{{end}}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{.ShareImage}}">{{end}}
 {{if .Public}}<meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="{{.Canonical}}">
 {{range .Alternates}}<link rel="alternate" hreflang="{{.Lang}}" href="{{.Href}}">
 {{end}}
 <meta property="og:type" content="profile">
+<meta property="og:locale" content="en_CA">
 <meta property="og:site_name" content="{{.Site.Person.Name}}">
 <meta property="og:title" content="{{.Title}}">
 <meta property="og:description" content="{{.Description}}">
@@ -64,10 +69,12 @@
 <meta property="og:image" content="{{.ShareImage}}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="{{.Site.Person.Name}}, software engineer, in a dark studio">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{.Title}}">
 <meta name="twitter:description" content="{{.Description}}">
+<meta name="twitter:image" content="{{.ShareImage}}">
 <meta name="twitter:image" content="{{.ShareImage}}">
 <meta name="twitter:image:alt" content="{{.Site.Person.Name}}, software engineer, in a dark studio">
 <script type="application/ld+json">{{.JSONLD}}</script>{{end}}

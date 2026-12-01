@@ -514,7 +514,7 @@ func (s *Server) view(lang, slug string) (*template.Template, *pageData, bool) {
 
 	d.Title = site.Person.Name
 	d.Description = plain(site.Cover.Lead)
-	d.ShareImage = s.base() + "/og.jpg"
+	d.ShareImage = s.base() + "/og.jpg?v=" + s.shareVersion() // a new picture gets a new address, so Telegram, Meta and LinkedIn fetch it again
 	if slug == content.DefaultSlug {
 		d.Title, d.Description = site.SEO.Title, site.SEO.Description
 		d.Canonical = s.base() + d.Home
@@ -897,6 +897,25 @@ func (s *Server) base() string {
 	}
 	return b
 }
+
+// shareVersion is a short hash of the share picture, computed once.
+func (s *Server) shareVersion() string {
+	shareOnce.Do(func() {
+		b, err := fs.ReadFile(s.opt.WebFS, "static/img/share.jpg")
+		if err != nil {
+			shareVer = "1"
+			return
+		}
+		sum := sha256.Sum256(b)
+		shareVer = hex.EncodeToString(sum[:4])
+	})
+	return shareVer
+}
+
+var (
+	shareOnce sync.Once
+	shareVer  string
+)
 
 func (s *Server) shareImage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "public, max-age=86400")
