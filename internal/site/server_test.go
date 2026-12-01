@@ -804,7 +804,7 @@ func TestSearchAndAnswerEngines(t *testing.T) {
 	_, home := get(t, ts.URL+"/")
 	mustContain(t, "home", home, `<html lang="en"`, `<title>Test Person, engineer</title>`, `<link rel="canonical" href="https://stanislavprotasevich.com/">`,
 		`<link rel="alternate" hreflang="en" href="https://stanislavprotasevich.com/">`, `<link rel="alternate" hreflang="x-default" href="https://stanislavprotasevich.com/">`,
-		`property="og:image" content="https://stanislavprotasevich.com/og.jpg"`, `name="twitter:card" content="summary_large_image"`,
+		`property="og:image" content="https://stanislavprotasevich.com/og.jpg?v=`, `name="twitter:card" content="summary_large_image"`,
 		`application/ld+json`, `"@type":"Person"`,
 		`type="image/avif"`, `<h1 class="cover__giant cover__giant--name">`, `<meta property="og:type" content="profile">`, `max-image-preview:large`, `name="twitter:image:alt"`)
 	// The page for everyone names no work, for search engines either.
@@ -817,7 +817,7 @@ func TestSearchAndAnswerEngines(t *testing.T) {
 	_, acme := get(t, ts.URL+"/for/acme")
 	// The private page has link-preview tags and stays out of the index: no canonical, no structured data.
 	mustContain(t, "private page", acme, `property="og:title" content="Test Person for Acme"`, `property="og:description" content="Lead paragraph."`,
-		`property="og:image" content="https://stanislavprotasevich.com/og.jpg"`, `name="twitter:card" content="summary_large_image"`, `content="`+privateRobots+`"`, `<html lang="en"`)
+		`property="og:image" content="https://stanislavprotasevich.com/og.jpg?v=`, `name="twitter:card" content="summary_large_image"`, `content="`+privateRobots+`"`, `<html lang="en"`)
 	mustNotContain(t, "private page", acme, "application/ld+json", "rel=\"canonical\"", "og:url", "max-image-preview", "hreflang")
 
 	_, map_ := get(t, ts.URL+"/sitemap.xml")
