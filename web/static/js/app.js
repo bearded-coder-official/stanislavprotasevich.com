@@ -97,7 +97,12 @@ function remember() {
 }
 
 /** After a layout change: if the anchored element moved or changed size, put the window back on it. */
+// On touch screens the browser's bars come and go while the finger scrolls, and every such resize would move the page
+// under the finger: the page jerks up and down. There the browser keeps its own place; only a mouse-driven page is held.
+const touchScreen = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+
 function keepAnchor() {
+  if (touchScreen) return;
   if (!anchor || !anchor.el.isConnected) return;
   const r = anchor.el.getBoundingClientRect();
   const top = r.top + window.scrollY;

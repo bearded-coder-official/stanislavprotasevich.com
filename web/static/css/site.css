@@ -1453,3 +1453,6 @@ html.has-cursor input:not([type="range"]):not([type="hidden"]), html.has-cursor 
 
 /* Stages carry the bar inside their own padding: they land at the very top. */
 .stage { scroll-margin-top: calc(-1 * var(--bar-h)); }
+
+/* Touch screens: the browser keeps its own place (app.js does not re-anchor there). */
+@media (pointer: coarse) { html { overflow-anchor: auto; } }

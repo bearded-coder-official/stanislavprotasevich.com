@@ -37,8 +37,17 @@ function cancelFade(v) {
  * Ramp a video's volume to `to` over `ms` (a smooth S curve, one step per frame), then call `then`. A timer finishes it
  * even when frames stop (a hidden tab). A new fade replaces the one running, starting from where the volume is now.
  */
+// Phones and tablets: no fades. Mobile browsers ignore or throttle volume changes, and a fade that ends after the film has
+// come back would pause it (a frozen film) or leave it silent. There the change is immediate.
+const TOUCH = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+
 function fadeVolume(v, to, ms, then) {
   cancelFade(v);
+  if (TOUCH) {
+    v.volume = to;
+    if (then) then();
+    return;
+  }
   const from = v.volume;
   const t0 = performance.now();
   const f = { done: false, raf: 0, timer: 0 };
@@ -301,7 +310,7 @@ export class Stage {
     const c = this.cut();
     if (!v || !c || !(c.mp4 || c.webm)) return;
     // VP9 in WebM where the browser plays it (smaller at the same picture), H.264 otherwise (older Safari).
-    const src = (c.webm && WEBM && c.webm) || c.mp4 || c.webm;
+    const src = TOUCH ? c.mp4 || c.webm : (c.webm && WEBM && c.webm) || c.mp4 || c.webm; // phones: H.264, decoded in hardware
     if (this.src === src) return;
     const t = this.src ? v.currentTime : 0;
     const playing = !v.paused;
@@ -341,6 +350,8 @@ export class Stage {
     if (!v || !this.filmData) return;
     this.load();
     cancelFade(v);
+    // A fade-out that was cut short (the film came back before it ended) must not leave the sound turned down.
+    if (!v.paused && !v.muted && v.volume < 1) v.volume = 1;
     // A film already playing keeps its sound state: unmuting a playing film without a gesture makes the browser pause it.
     if (v.paused) {
       // Sound is tried whenever the browser may allow it; before any gesture it surely will not, so the film starts muted at once.
