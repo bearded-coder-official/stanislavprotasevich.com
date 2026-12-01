@@ -27,19 +27,18 @@ test('a hidden chapter: the state before it holds through its time', () => {
   assert.equal(filmState(T, 6), 1);
 });
 
-test('progress, title: every track is empty, and the title has no segment', () => {
+test('progress, the opening chapter has its own segment and fills from the first second', () => {
   const r = progress(S, { t: 1 });
-  assert.equal(r[0], null);
-  assert.deepEqual(fills(r), [null, 0, 0, 0, 0]);
-  assert.equal(tones(r), ' ahead ahead ahead ahead');
+  assert.deepEqual(fills(r), [0.33, 0, 0, 0, 0]);
+  assert.equal(tones(r), 'current ahead ahead ahead ahead');
 });
 
 test('progress: the fill runs on through the segments from the film time', () => {
-  assert.deepEqual(fills(progress(S, { t: 3 })), [null, 0, 0, 0, 0]);
-  assert.deepEqual(fills(progress(S, { t: 4.25 })), [null, 0.5, 0, 0, 0]);
-  assert.deepEqual(fills(progress(S, { t: 7 })), [null, 1, 0.5, 0, 0]);
-  assert.equal(tones(progress(S, { t: 7 })), ' passed current ahead ahead');
-  assert.deepEqual(fills(progress(S, { t: 9.5 })), [null, 1, 1, 0.5, 0]);
+  assert.deepEqual(fills(progress(S, { t: 3 })), [1, 0, 0, 0, 0]);
+  assert.deepEqual(fills(progress(S, { t: 4.25 })), [1, 0.5, 0, 0, 0]);
+  assert.deepEqual(fills(progress(S, { t: 7 })), [1, 1, 0.5, 0, 0]);
+  assert.equal(tones(progress(S, { t: 7 })), 'passed passed current ahead ahead');
+  assert.deepEqual(fills(progress(S, { t: 9.5 })), [1, 1, 1, 0.5, 0]);
   let last = -1;
   for (let t = 0; t <= 10.5; t += 0.125) {
     const sum = progress(S, { t }).reduce((a, x) => a + (x ? x.fill : 0), 0);
@@ -50,14 +49,14 @@ test('progress: the fill runs on through the segments from the film time', () =>
 
 test('progress, the end of the film: the last chapter is current and full, every chapter track is full, "How it is built" is not reached', () => {
   const r = progress(S, { t: 10.5 });
-  assert.deepEqual(fills(r), [null, 1, 1, 1, 0]);
-  assert.equal(tones(r), ' passed passed current ahead');
+  assert.deepEqual(fills(r), [1, 1, 1, 1, 0]);
+  assert.equal(tones(r), 'passed passed passed current ahead');
 });
 
 test('progress, "How it is built": every chapter passed and full, its own track full as the current one', () => {
   const r = progress(S, { t: 4, built: true });
-  assert.deepEqual(fills(r), [null, 1, 1, 1, 1]);
-  assert.equal(tones(r), ' passed passed passed current');
+  assert.deepEqual(fills(r), [1, 1, 1, 1, 1]);
+  assert.equal(tones(r), 'passed passed passed passed current');
 });
 
 test('the readout counts whole seconds down with the clock and is never negative', () => {
