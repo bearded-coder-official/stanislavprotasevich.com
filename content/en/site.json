@@ -513,7 +513,7 @@
       },
       {
         "q": "What do you do?",
-        "a": "Software engineer, [[fifteen years in]]. I build platforms and lead teams: tech lead, team lead, [[then CTO]]"
+        "a": "Software engineer [[since 2010]]. I build platforms and lead teams: tech lead, team lead, [[then CTO]]"
       },
       {
         "q": "Have you used USD or Houdini?",
@@ -540,8 +540,8 @@
   },
   "seo": {
     "title": "Stanislav Protasevich, software engineer in Vancouver",
-    "description": "Software engineer in Vancouver, fifteen years of platforms. Films of what he builds: an asset search, an arena show rebuilt cue by cue, a virtual pop star.",
-    "about": "Stanislav Protasevich is a software engineer in Vancouver, Canada, with fifteen years of building platforms and leading teams, as tech lead, team lead and CTO.",
+    "description": "Software engineer in Vancouver, building platforms since 2010. Films of what he builds: an asset search, an arena show rebuilt cue by cue, a virtual pop star.",
+    "about": "Stanislav Protasevich is a software engineer in Vancouver, Canada, building platforms and leading teams, as tech lead, team lead and CTO.",
     "jobTitle": "Software engineer",
     "knowsAbout": [
       "Software engineering",
@@ -553,7 +553,7 @@
     "qa": [
       {
         "q": "Who is Stanislav Protasevich?",
-        "a": "Stanislav Protasevich is a software engineer in Vancouver, Canada, with fifteen years of building platforms and leading teams. He builds an asset search that understands plain language, a virtual arena run like a real show, and Ruin Queen, a virtual performer."
+        "a": "Stanislav Protasevich is a software engineer in Vancouver, Canada, building platforms and leading teams. He builds an asset search that understands plain language, a virtual arena run like a real show, and Ruin Queen, a virtual performer."
       },
       {
         "q": "Where is Stanislav Protasevich based?",
