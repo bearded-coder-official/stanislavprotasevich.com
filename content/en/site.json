@@ -1,0 +1,568 @@
+{
+  "person": {
+    "name": "Stanislav Protasevich",
+    "city": "Vancouver",
+    "country": "Canada",
+    "countryCode": "CA",
+    "timezone": "America/Vancouver",
+    "linkedin": "https://www.linkedin.com/in/stanprotasevich",
+    "portrait": "img/portrait.jpg",
+    "cv": "files/cv.pdf"
+  },
+  "cover": {
+    "display": "I’m building something special.\nFrom the first line to the last frame",
+    "lead": "An asset library that [[finds what you describe]]. A pop star who doesn’t exist, from six photographs to a live show. A real arena show, [[rebuilt cue by cue]] to see how close I could get. Six short films, about six minutes. Let me show you"
+  },
+  "index": {
+    "heading": "Six things",
+    "fallbackHeading": "The work",
+    "lead": "I built each of these myself. [[The tools propose, I decide]]. Each one is a short film, cut to music: [[turn the sound on]]"
+  },
+  "projects": [
+    {
+      "id": "search",
+      "nav": "Smart Asset Search",
+      "title": "Smart Asset Search",
+      "indexTitle": "I taught an asset library to understand what you mean",
+      "indexLine": "Describe what you need in plain words. [[23,469 assets]], no tags, [[1.3 seconds a search]]",
+      "intro": "Finding the right asset usually means guessing the tags someone else wrote. So I built a library that [[skips them]]. You describe what you need in plain words, it [[looks at the pictures]], and it finds it.",
+      "titleClip": "search/title",
+      "film": {
+        "clip": "search/film",
+        "published": "2026-11-30"
+      },
+      "chapters": [
+        {
+          "id": "smart",
+          "label": "Smart search",
+          "heading": "Smart search",
+          "caption": "Describe it [[the way you’d say it out loud]]. No tags, no file names",
+          "clip": "search/smart"
+        },
+        {
+          "id": "lens",
+          "label": "The lens",
+          "heading": "The lens",
+          "caption": "[[One line about the production]] changes what the same words find",
+          "clip": "search/lens"
+        },
+        {
+          "id": "numbers",
+          "label": "Numbers",
+          "heading": "Numbers",
+          "caption": "Every preview picture becomes [[1,024 numbers]]. So does your request",
+          "clip": "search/numbers"
+        },
+        {
+          "id": "board",
+          "label": "The board",
+          "heading": "The board",
+          "caption": "Hand it a script. It lists [[what each scene needs]] and finds each one",
+          "clip": "search/board"
+        },
+        {
+          "id": "recap",
+          "label": "The library",
+          "heading": "The library",
+          "caption": "[[23,469 assets]], [[1.3 seconds a search]], on a CPU",
+          "clip": "search/recap"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Library",
+          "value": "[[23,469 licensed assets]]. The film shows 2,394 CC0 ones from Poly Haven"
+        },
+        {
+          "label": "Models",
+          "value": "[[Qwen3-VL-Embedding]] (open weights) and a reranker"
+        },
+        {
+          "label": "Reads",
+          "value": "One preview picture per asset, as 1,024 numbers. [[Tags ignored]]"
+        },
+        {
+          "label": "Index",
+          "value": "[[4.5 hours]] for the whole library, on one 16 GB GPU"
+        },
+        {
+          "label": "Search",
+          "value": "[[1.3 seconds]] a request, on a workstation CPU"
+        },
+        {
+          "label": "Measured",
+          "value": "nDCG@10 of [[0.73]] on 40 test requests. [[0.84]] with the reranker, which is slower"
+        }
+      ],
+      "limit": "It sees [[only the preview picture]] and understands only English. It has run on one library, on one machine, and [[no studio has relied on it]].",
+      "summary": "Smart Asset Search, built by Stanislav Protasevich, finds assets from a plain-language description, reading one preview picture per asset and no tags. It indexed 23,469 licensed assets in 4.5 hours on one 16 GB GPU, answers a search in 1.3 seconds on a workstation CPU, and scores nDCG@10 0.73 on 40 test requests.",
+      "titleLabel": "Classic search"
+    },
+    {
+      "id": "performer",
+      "nav": "Live Show Factory",
+      "title": "Live Show Factory",
+      "indexTitle": "I built a pop star who doesn’t exist",
+      "indexLine": "Ruin Queen, an AI persona, [[from six photographs to a live show]]. My gate threw out [[82 of 148 takes]]",
+      "intro": "Meet Ruin Queen, a virtual performer I created. She’s an AI persona, and [[her looks, songs and shows are mine]]. Here’s how she gets from six photographs to a live show, and how I [[keep the bad takes out]].",
+      "titleClip": "performer/title",
+      "film": {
+        "clip": "performer/film",
+        "published": "2026-11-30"
+      },
+      "chapters": [
+        {
+          "id": "look",
+          "label": "The look",
+          "heading": "The look",
+          "caption": "[[Six photographs]] lock her face. Ten looks on the table, and [[I pick one]]",
+          "clip": "performer/look"
+        },
+        {
+          "id": "costume",
+          "label": "The costume",
+          "heading": "The costume",
+          "caption": "Then the whole figure: 64 full-body stills drawn, [[50 kept]]",
+          "clip": "performer/costume"
+        },
+        {
+          "id": "clips",
+          "label": "Any clip",
+          "heading": "Any clip",
+          "caption": "Every clip starts and ends on the same stage frame, so [[any clip can follow any other]]",
+          "clip": "performer/clips"
+        },
+        {
+          "id": "gate",
+          "label": "The gate",
+          "heading": "The gate",
+          "caption": "Code throws out flashes and frozen loops. I check the rest by eye. [[82 of 148 takes gone]]",
+          "clip": "performer/gate"
+        },
+        {
+          "id": "stage",
+          "label": "Any stage",
+          "heading": "Any stage",
+          "caption": "Keyed with a matting model, so she drops onto [[any stage]]",
+          "clip": "performer/stage"
+        },
+        {
+          "id": "show",
+          "label": "The show",
+          "heading": "The show",
+          "caption": "[[From six photographs to this]]. Finished in 2K",
+          "clip": "performer/show"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Reference",
+          "value": "[[Six photographs]] lock her face and body"
+        },
+        {
+          "label": "Stills",
+          "value": "Ten looks, one picked. 64 full-body stills drawn, [[50 kept]]"
+        },
+        {
+          "label": "Motion",
+          "value": "Every clip starts and ends on [[one stage frame]], so any clip can follow any other"
+        },
+        {
+          "label": "Gate",
+          "value": "Code rejects flashes, frozen loop seams and artifacts. I check the rest by eye. [[82 of 148 takes rejected]]"
+        },
+        {
+          "label": "Finish",
+          "value": "[[720p takes finished at 2K]], face refined, keyed with a matting model"
+        }
+      ],
+      "limit": "It makes clips of one performer for a live show, [[not shots for a film]]. [[No studio has used them]].",
+      "summary": "Ruin Queen is a virtual performer and AI persona created by Stanislav Protasevich. The film follows her from six reference photographs through ten looks, 50 full-body stills and motion clips, a quality gate that threw out 82 of 148 takes, and a matting key, to a finished performance in 2K.",
+      "titleLabel": "One face"
+    },
+    {
+      "id": "venue",
+      "nav": "Virtual Arena",
+      "title": "Virtual Arena",
+      "indexTitle": "I rebuilt a real arena show, cue by cue",
+      "indexLine": "Programmed like a real show, then measured: [[11 of 12 strobe waves]] land [[within half a frame]] of the original",
+      "intro": "How close can one person get to a real arena show? I built Ruin Queen’s arena to find out. It runs the way a real one does: [[745 fixtures]], lighting programmed in console software, lasers fired on cue. Eight AI agent sessions build it, one per area; [[I set each task and I decide]]. Then I rebuilt one number of a live show, cue by cue, and put it beside the original.",
+      "titleClip": "venue/title",
+      "film": {
+        "clip": "venue/film",
+        "published": "2026-11-30"
+      },
+      "chapters": [
+        {
+          "id": "console",
+          "label": "The show",
+          "heading": "The show",
+          "caption": "Every cue programmed in [[MagicQ console software]] and [[locked to timecode]]",
+          "clip": "venue/console"
+        },
+        {
+          "id": "lasers",
+          "label": "The lasers",
+          "heading": "The lasers",
+          "caption": "[[186 laser hits in 30 seconds]], all fired by console cues",
+          "clip": "venue/lasers"
+        },
+        {
+          "id": "light",
+          "label": "The light",
+          "heading": "The light",
+          "caption": "[[745 fixtures of 14 types]], each built from its maker’s data",
+          "clip": "venue/light"
+        },
+        {
+          "id": "test",
+          "label": "The test",
+          "heading": "The test",
+          "caption": "One is the original, one is mine. [[11 of 12 strobe waves]] start [[within half a frame]] of it",
+          "clip": "venue/test"
+        },
+        {
+          "id": "recap",
+          "label": "The arena",
+          "heading": "The arena",
+          "caption": "Eight agent sessions build it, one per area. [[I set every task and decide]]",
+          "clip": "venue/recap"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Lighting",
+          "value": "[[ChamSys MagicQ PC]], cues on timecode, sACN (E1.31) captured to a recording"
+        },
+        {
+          "label": "Measured",
+          "value": "[[11 of 12 strobe waves]] within half a frame of the original"
+        },
+        {
+          "label": "Lasers",
+          "value": "Drawn in TouchDesigner, saved as ILDA, fired by console cues. [[186 hits in 30 seconds]]"
+        },
+        {
+          "label": "Rig",
+          "value": "[[745 fixtures of 14 types]], each built from its maker’s data"
+        },
+        {
+          "label": "Playback",
+          "value": "Played back in Blender Cycles and [[Unreal Engine 5.8]]"
+        },
+        {
+          "label": "Agents",
+          "value": "Eight AI agent sessions, one per area. When we disagree, [[frames of the original decide]]"
+        },
+        {
+          "label": "Scene",
+          "value": "My own scene format, [[compiled in Python]]. In a studio pipeline, USD does this job"
+        }
+      ],
+      "limit": "It’s a [[concert hall, not a film set]]: no LED stage, no shot. And it’s [[one number rebuilt]], not a whole show.",
+      "summary": "Virtual Arena is Ruin Queen’s virtual concert hall, built by Stanislav Protasevich and run like a real arena: lighting programmed in ChamSys MagicQ PC on timecode, lasers fired by console cues, and 745 fixtures of 14 types built from their makers’ data. He rebuilt one number of a live arena show cue by cue; 11 of 12 strobe waves start within half a frame of the original. Eight AI agent sessions build it, one per area, and he sets each task and decides.",
+      "titleLabel": "The hall"
+    },
+    {
+      "id": "trends",
+      "nav": "Trend Reels Factory",
+      "title": "Trend Reels Factory",
+      "indexTitle": "I built a system that is always on trend",
+      "indexLine": "[[1,849 trending videos]] read. The format kept, [[the people left out]], every frame checked",
+      "intro": "Every Ruin Queen reel starts with a trend. My system reads what’s taking off, [[keeps the format, leaves the people out]], and builds a finished reel around her. Every frame is checked, and [[every file keeps its recipe]].",
+      "titleClip": "trends/title",
+      "film": {
+        "clip": "trends/film",
+        "published": "2026-11-30"
+      },
+      "chapters": [
+        {
+          "id": "pick",
+          "label": "The pick",
+          "heading": "The pick",
+          "caption": "[[1,849 trending videos]] read: numbers, speech, on-screen text and sound",
+          "clip": "trends/pick"
+        },
+        {
+          "id": "format",
+          "label": "The format",
+          "heading": "The format",
+          "caption": "The originals are kept only as contour drawings. [[The format stays, the person goes]]",
+          "clip": "trends/format"
+        },
+        {
+          "id": "set",
+          "label": "One set",
+          "heading": "One set",
+          "caption": "[[One clay master set]], restyled for every design",
+          "clip": "trends/set"
+        },
+        {
+          "id": "checks",
+          "label": "The checks",
+          "heading": "The checks",
+          "caption": "Face, eye colour, limbs, moving parts: [[checked in every frame]]",
+          "clip": "trends/checks"
+        },
+        {
+          "id": "record",
+          "label": "On record",
+          "heading": "On record",
+          "caption": "Every reel [[labelled AI]]. Prompt, model and seed [[saved beside every file]]",
+          "clip": "trends/record"
+        },
+        {
+          "id": "reels",
+          "label": "On trend",
+          "heading": "On trend",
+          "caption": "And she’s [[on trend]]",
+          "clip": "trends/reels"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Reading",
+          "value": "[[1,849 trending videos]]: numbers, speech, on-screen text, sound. [[Authors left out]]"
+        },
+        {
+          "label": "Format",
+          "value": "Originals kept only as [[contour drawings]]"
+        },
+        {
+          "label": "Set",
+          "value": "[[One clay master set]], restyled per design"
+        },
+        {
+          "label": "Checks",
+          "value": "Face, eye colour, limbs and moving parts, [[every frame]]"
+        },
+        {
+          "label": "Record",
+          "value": "[[Prompt, model and seed]] beside every file. Every reel labelled AI"
+        }
+      ],
+      "limit": "It makes reels for [[one character]], and I’m [[not claiming anything about how they performed]].",
+      "summary": "Trend Reels Factory is a pipeline by Stanislav Protasevich that read 1,849 trending short videos, keeps only their format and builds finished reels with Ruin Queen, an AI persona. Every frame is checked, every reel is labelled as AI, and prompt, model and seed are saved with each file.",
+      "limitThird": "It makes reels for one character, and Stanislav Protasevich makes no claim about how they performed.",
+      "titleLabel": "The trend"
+    },
+    {
+      "id": "streemim",
+      "nav": "Streaming Engine",
+      "title": "Streaming Engine",
+      "indexTitle": "One engine, every platform, never off air",
+      "indexLine": "One live feed, [[five platforms, 16:9 and 9:16 at once]]. Built to [[run around the clock]]",
+      "intro": "This is my streaming engine. One live feed goes out to [[five platforms at once]], wide and tall, and it’s built to stay on air around the clock. Its first show was CheekStar, a dancing hamster. In October and November 2026, [[Ruin Queen went on air on it]] in five looks.",
+      "titleClip": "streemim/title",
+      "film": {
+        "clip": "streemim/film",
+        "published": "2026-11-30"
+      },
+      "chapters": [
+        {
+          "id": "formats",
+          "label": "Every format",
+          "heading": "Every format",
+          "caption": "[[One engine]] draws both: the live 16:9 player and the 9:16 renderer",
+          "clip": "streemim/formats"
+        },
+        {
+          "id": "platforms",
+          "label": "Every platform",
+          "heading": "Every platform",
+          "caption": "[[One ingest in, five out]]: YouTube, Twitch, Kick, TikTok, Facebook",
+          "clip": "streemim/platforms"
+        },
+        {
+          "id": "feed",
+          "label": "One feed",
+          "heading": "One feed",
+          "caption": "Hear [[everyone]]",
+          "clip": "streemim/feed"
+        },
+        {
+          "id": "answer",
+          "label": "The answer",
+          "heading": "The answer",
+          "caption": "[[Answer back]]",
+          "clip": "streemim/answer"
+        },
+        {
+          "id": "show",
+          "label": "The show",
+          "heading": "The show",
+          "caption": "If an output drops, it [[restarts itself]], up to ten times. Built to [[run around the clock]]",
+          "clip": "streemim/show"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Services",
+          "value": "[[Thirteen services]] under Docker Compose, two of them in Go"
+        },
+        {
+          "label": "Control",
+          "value": "Laravel 13 and Livewire 4, [[one dashboard per channel]]"
+        },
+        {
+          "label": "Fan-out",
+          "value": "One RTMP ingest, copied by a Go restreamer to [[YouTube, Twitch, Kick, TikTok and Facebook]]"
+        },
+        {
+          "label": "Engine",
+          "value": "[[One Canvas engine]] for both the live 16:9 player and the 9:16 renderer"
+        },
+        {
+          "label": "Recovery",
+          "value": "A dropped output [[restarts itself]] with backoff, up to ten times"
+        },
+        {
+          "label": "On air",
+          "value": "CheekStar first, then [[Ruin Queen in five looks]], October and November 2026"
+        }
+      ],
+      "limit": "[[One stream per machine]] so far. And for this film I [[read the restreamer in code]] rather than running it.",
+      "summary": "Streaming Engine is a platform by Stanislav Protasevich, built from thirteen containerized services to run around the clock. It sends one RTMP ingest to YouTube, Twitch, Kick, TikTok and Facebook and draws a live 16:9 player and a 9:16 cut from one Canvas engine. Its first show was CheekStar, a dancing hamster, and Ruin Queen went on air on it in October and November 2026.",
+      "limitThird": "It runs one stream per machine so far, and for this film Stanislav Protasevich read the restreamer in code rather than running it.",
+      "titleLabel": "On air"
+    },
+    {
+      "id": "effect",
+      "nav": "Too Much?",
+      "title": "Too Much?",
+      "indexTitle": "Too Much?",
+      "indexLine": "A TikTok effect for her song. Tap record, get [[a comeback and a crown]]",
+      "intro": "I wrote Ruin Queen a song, then built a camera effect for it in [[TikTok Effect House]]. Tap record, it scans you, deals a comeback card, and [[a crown drops on your head right on the word “rich”]].",
+      "titleClip": "effect/title",
+      "film": {
+        "clip": "effect/film",
+        "published": "2026-11-30"
+      },
+      "chapters": [
+        {
+          "id": "song",
+          "label": "The song",
+          "heading": "The song",
+          "caption": "So I wrote her [[a song]]",
+          "clip": "effect/song"
+        },
+        {
+          "id": "effect",
+          "label": "The effect",
+          "heading": "The effect",
+          "caption": "Then a camera effect, built in [[TikTok Effect House]]",
+          "clip": "effect/effect"
+        },
+        {
+          "id": "taps",
+          "label": "Every tap",
+          "heading": "Every tap",
+          "caption": "Tap record. It scans you and deals [[a comeback card]]",
+          "clip": "effect/taps"
+        },
+        {
+          "id": "slay",
+          "label": "I slay",
+          "heading": "I slay",
+          "caption": "A [[face-tracked crown]] drops right on “rich”",
+          "clip": "effect/slay"
+        },
+        {
+          "id": "recap",
+          "label": "Too Much?",
+          "heading": "Too Much?",
+          "caption": "They say. [[I slay]]",
+          "clip": "effect/recap"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Tool",
+          "value": "[[TikTok Effect House]]: a scan, a comeback card, a face-tracked crown"
+        },
+        {
+          "label": "Takes",
+          "value": "Recorded from the preview, [[duplicate frames rebuilt out]]"
+        },
+        {
+          "label": "Timing",
+          "value": "Every take aligned to the song by [[audio correlation]]"
+        },
+        {
+          "label": "Song",
+          "value": "“Burn Ze Vitch (Too pretty, Too rich)” by Ruin Queen, [[labelled an AI persona]]"
+        }
+      ],
+      "limit": "It’s [[one effect for one song and one character]], and I’m [[not claiming anything about how it performed]].",
+      "summary": "Too Much? is a TikTok effect that Stanislav Protasevich built in Effect House for “Burn Ze Vitch (Too pretty, Too rich)”, a song by Ruin Queen, an AI persona. Tap record, it scans, deals a comeback card, and a face-tracked crown drops on the word “rich”.",
+      "limitThird": "It is one effect for one song and one character, and Stanislav Protasevich makes no claim about how it performed.",
+      "titleLabel": "They say"
+    }
+  ],
+  "answers": {
+    "heading": "Short answers",
+    "rows": [
+      {
+        "q": "Where are you?",
+        "a": "In [[Vancouver]], and [[happy to work onsite]]"
+      },
+      {
+        "q": "What is your status in Canada?",
+        "a": "An [[open work permit]]. Permanent residence is in progress",
+        "private": true
+      },
+      {
+        "q": "What do you do?",
+        "a": "Software engineer, [[fifteen years in]]. I build platforms and lead teams: tech lead, team lead, [[then CTO]]"
+      },
+      {
+        "q": "Have you used USD or Houdini?",
+        "a": "[[Not yet]]. And I’ve never worked in a VFX studio"
+      },
+      {
+        "q": "What are you building?",
+        "a": "An [[asset library you can talk to]]. A real arena show, [[rebuilt cue by cue]]. Ruin Queen, a virtual performer"
+      },
+      {
+        "q": "How do I reach you?",
+        "a": "[[The form just below]], or LinkedIn",
+        "privateA": "[[The form just below]], my phone, or LinkedIn"
+      }
+    ]
+  },
+  "contact": {
+    "heading": "Let’s make it a match",
+    "line": "I built this myself, end to end. The next thing I’d rather [[build with your team]]. Let’s talk",
+    "prompt": "",
+    "send": "Send message",
+    "sent": "Thanks, {name}. Your message is with me. I’ll answer within a day",
+    "failed": "That didn’t go through. Try again, or message me on LinkedIn"
+  },
+  "seo": {
+    "title": "Stanislav Protasevich, software engineer in Vancouver",
+    "description": "Software engineer in Vancouver, fifteen years of platforms. Films of what he builds: an asset search, an arena show rebuilt cue by cue, a virtual pop star.",
+    "about": "Stanislav Protasevich is a software engineer in Vancouver, Canada, with fifteen years of building platforms and leading teams, as tech lead, team lead and CTO.",
+    "jobTitle": "Software engineer",
+    "knowsAbout": [
+      "Software engineering",
+      "Platform engineering",
+      "Media systems"
+    ],
+    "published": "2026-12-01",
+    "created": "2026-11-30",
+    "qa": [
+      {
+        "q": "Who is Stanislav Protasevich?",
+        "a": "Stanislav Protasevich is a software engineer in Vancouver, Canada, with fifteen years of building platforms and leading teams. He builds an asset search that understands plain language, a virtual arena run like a real show, and Ruin Queen, a virtual performer."
+      },
+      {
+        "q": "Where is Stanislav Protasevich based?",
+        "a": "Stanislav Protasevich is based in Vancouver, Canada."
+      },
+      {
+        "q": "How can Stanislav Protasevich be contacted?",
+        "a": "Stanislav Protasevich can be reached through the contact form on his page or on LinkedIn."
+      }
+    ]
+  }
+}

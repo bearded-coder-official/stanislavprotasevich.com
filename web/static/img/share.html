@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  Source of share.jpg, the picture shown when the page is shared (Open Graph, Twitter card): 1200x630.
+  To remake it, write a plan for tools/cdp.mjs and run `node tools/cdp.mjs plan.json`:
+    { "url": "file:///<absolute path>/web/static/img/share.html", "width": 1200, "height": 630, "scale": 1,
+      "mobile": false, "quality": 94, "profile": "<an empty temp dir>", "out": "<a temp dir>", "settle": 4000,
+      "steps": [{ "name": "share", "wait": 400 }] }
+  then copy <out>/share.jpg over web/static/img/share.jpg. It reads portrait.jpg beside it and Archivo from
+  ../fonts/Archivo.woff (the page's own font; nothing comes from outside).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share image</title>
+<style>
+  @font-face { font-family: "Archivo"; src: url("../fonts/Archivo.woff") format("woff"); font-weight: 100 900; font-stretch: 62% 125%; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #08080b; color: #f4f1ea; }
+  body { position: relative; font-family: "Archivo", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .portrait {
+    position: absolute; top: 0; right: 10px; width: 430px; height: 630px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26%, #000 74%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%, #000 70%, transparent 99%);
+    -webkit-mask-composite: source-in;
+  }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+  .text { position: absolute; left: 64px; top: 0; bottom: 0; width: 760px; display: flex; flex-direction: column; justify-content: center; }
+  h1 { font-weight: 800; font-stretch: 62%; text-transform: uppercase; font-size: 148px; line-height: 0.86; letter-spacing: -0.008em; margin-left: -0.04em; }
+  p { margin-top: 40px; font-weight: 750; font-stretch: 68%; font-size: 50px; line-height: 1.05; letter-spacing: -0.005em; }
+  small { display: block; margin-top: 22px; font-size: 22px; font-weight: 500; color: rgba(244, 241, 234, 0.66); }
+</style>
+</head>
+<body>
+  <div class="portrait"><img src="portrait.jpg" alt=""></div>
+  <div class="text">
+    <h1>Stanislav<br>Protasevich</h1>
+    <p>I’m building something special</p>
+    <small>Software engineer, fifteen years. Vancouver</small>
+  </div>
+</body>
+</html>

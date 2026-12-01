@@ -1,0 +1,28 @@
+/bin/
+/data/
+/media/*
+!/media/.gitkeep
+.DS_Store
+
+# production (Remotion clips)
+/production/remotion/node_modules/
+/production/remotion/public/music/
+/production/remotion/public/backgrounds/
+/production/remotion/public/proof/
+/production/remotion/public/brand/
+/production/remotion/public/looks/
+/production/out/
+/production/work/
+/media-qa/
+/qa-out/
+
+# secrets and GeoIP databases (never commit)
+.env
+/geoip/
+
+# The owner's working notes and productions, and the pages written for one company (local only).
+# The repository keeps the page for everyone and an example profile to copy.
+/production/
+/content/*/profiles/*.json
+!/content/*/profiles/default.json
+!/content/*/profiles/example.json

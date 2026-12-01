@@ -1,0 +1,1455 @@
+/* Archivo, self-hosted: the variable face subset to Latin, with the typographic quotes, dashes and the non-breaking
+   hyphen, and its axes cut to what the page uses (weight 400 to 800, width 62 to 100; fontTools instancer), which
+   takes a third off the file. Licence: Archivo-OFL.txt beside it. */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/Archivo.woff") format("woff");
+  font-weight: 400 800;
+  font-stretch: 62% 100%;
+  font-display: swap;
+}
+
+/* While it loads (and if it cannot), a system face stands in, scaled and aligned to Archivo's metrics so
+   that the swap moves nothing: one face per weight and width the page uses. Sizes measured from the fonts'
+   advance widths (tools/qa measures the swap). */
+@font-face { font-family: "Archivo Fallback"; src: local("Arial"); font-weight: 100 599; font-stretch: 100%; size-adjust: 98.8%; ascent-override: 88.9%; descent-override: 21.3%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 900; font-stretch: 100%; size-adjust: 96%; ascent-override: 91.5%; descent-override: 21.9%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo Fallback"; src: local("Arial Narrow Bold"), local("ArialNarrow-Bold"); font-weight: 600 900; font-stretch: 62% 65%; size-adjust: 84.2%; ascent-override: 104.3%; descent-override: 24.9%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo Fallback"; src: local("Arial Narrow Bold"), local("ArialNarrow-Bold"); font-weight: 600 900; font-stretch: 66% 72%; size-adjust: 88.8%; ascent-override: 98.9%; descent-override: 23.6%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo Fallback"; src: local("Arial Narrow Bold"), local("ArialNarrow-Bold"); font-weight: 600 900; font-stretch: 73% 85%; size-adjust: 97.5%; ascent-override: 90.1%; descent-override: 21.5%; line-gap-override: 0%; }
+
+/*
+  One page, one dark room, one type. Every section is one screen high, like a slide.
+  The stages use the page's own ground, accent and typeface: the films are made to match.
+*/
+
+:root {
+  --show: #08080b;
+  --fg: #f4f1ea;
+  --fg-2: rgba(244, 241, 234, 0.66);
+  --fg-3: rgba(244, 241, 234, 0.5);
+  --rule: rgba(244, 241, 234, 0.14);
+  --amber: #ff9a2e;
+
+  /* The page margin. Past 1920 px the page stays 1792 px wide and centred: the margin takes the rest. */
+  --gutter: max(clamp(20px, 4.2vw, 64px), calc((100vw - 1792px) / 2));
+  --bar-h: 56px;
+  --font: "Archivo", "Archivo Fallback", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* One grid for the slides: twelve columns inside the page margins. The second column of the index
+     (its preview), the fit, the short answers, the letter and the contact slide starts at the seventh,
+     the left edge of the right half: x = margin + 6 columns + 6 gaps. */
+  --col-gap: clamp(16px, 2vw, 32px);
+  --grid-w: 1792px; /* the whole width of a 1920 screen inside its margins */
+  /* One size and one colour for the titles of the content slides: 52 px at 1440 wide, scaling with the window. */
+  --h2: clamp(28px, min(3.61vw, 7.2svh), 84px);
+}
+
+/* The giants (a company's name, his name, "USD", "THIRTY MINUTES") start where the text under them starts:
+   each is moved left by the left bearing of its first capital (measured from Archivo at width 62, weight 800). */
+[data-lead] { --lsb: 0.03em; }
+[data-lead="A"] { --lsb: 0.0em; }
+[data-lead="B"] { --lsb: 0.045em; }
+[data-lead="C"] { --lsb: 0.032em; }
+[data-lead="D"] { --lsb: 0.045em; }
+[data-lead="E"] { --lsb: 0.045em; }
+[data-lead="F"] { --lsb: 0.045em; }
+[data-lead="G"] { --lsb: 0.032em; }
+[data-lead="H"] { --lsb: 0.045em; }
+[data-lead="I"] { --lsb: 0.045em; }
+[data-lead="J"] { --lsb: 0.005em; }
+[data-lead="K"] { --lsb: 0.045em; }
+[data-lead="L"] { --lsb: 0.045em; }
+[data-lead="M"] { --lsb: 0.046em; }
+[data-lead="N"] { --lsb: 0.045em; }
+[data-lead="O"] { --lsb: 0.032em; }
+[data-lead="P"] { --lsb: 0.045em; }
+[data-lead="Q"] { --lsb: 0.032em; }
+[data-lead="R"] { --lsb: 0.045em; }
+[data-lead="S"] { --lsb: 0.025em; }
+[data-lead="T"] { --lsb: 0.014em; }
+[data-lead="U"] { --lsb: 0.04em; }
+[data-lead="V"] { --lsb: 0.005em; }
+[data-lead="W"] { --lsb: 0.007em; }
+[data-lead="X"] { --lsb: -0.005em; }
+[data-lead="Y"] { --lsb: -0.003em; }
+[data-lead="Z"] { --lsb: 0.019em; }
+
+html {
+  color-scheme: dark;
+  overflow-anchor: none; /* the page never moves by itself; app.js keeps what is on screen across a resize */
+  background: var(--show);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: auto;
+  scroll-padding-top: var(--bar-h);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--show);
+  color: var(--fg);
+  font: 400 17px/1.5 var(--font);
+  font-stretch: 100%;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+h1, h2, h3 { text-wrap: balance; }
+p, dd, figcaption { text-wrap: pretty; } /* no widow of one short word on a line of its own */
+ol, ul { list-style: none; }
+img, canvas, video { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+
+.vh {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+.skip {
+  position: fixed; z-index: 200; top: 8px; left: 8px;
+  padding: 10px 14px; background: var(--amber); color: #0c0d10; border-radius: 6px; font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+/* "Skip this film": the first stop of every stage, seen only when it has focus. */
+.skip-film {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.skip-film:focus {
+  position: fixed; z-index: 90; top: calc(var(--bar-h) + 10px); left: var(--gutter); width: auto; height: auto; margin: 0; overflow: visible; clip-path: none;
+  padding: 10px 14px; background: var(--amber); color: #0c0d10; border-radius: 6px; font-weight: 600; text-decoration: none;
+}
+
+.key {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 22px;
+  border: 1.5px solid var(--fg); border-radius: 6px;
+  background: none; color: var(--fg);
+  font-weight: 600; font-size: 16px; line-height: 1.1;
+  text-decoration: none; cursor: pointer;
+  transition: background-color 0.18s, color 0.18s, border-color 0.18s;
+}
+.key:hover { background: var(--fg); color: #0c0d10; }
+.key--solid { background: var(--amber); border-color: var(--amber); color: #0c0d10; }
+.key--solid:hover { background: transparent; color: var(--amber); }
+.key--quiet { border-color: rgba(244, 241, 234, 0.34); }
+.key[disabled] { opacity: 0.5; cursor: default; }
+
+/* ---------- the bar ---------- */
+
+.bar {
+  position: fixed; z-index: 50; inset: 0 0 auto 0;
+  height: var(--bar-h);
+  display: flex; align-items: center; justify-content: space-between; column-gap: 24px;
+  padding: 0 var(--gutter);
+  background: linear-gradient(to bottom, rgba(8, 8, 11, 0.82), transparent);
+  font-size: 15px; line-height: 1.2;
+  transition: background-color 0.25s;
+}
+.bar.is-solid { background: rgba(8, 8, 11, 0.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--rule); }
+.bar a { text-decoration: none; }
+.bar__name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 44px; } /* a 44 px target */
+.bar__nav > a { min-width: 24px; justify-content: center; }
+/* A phone: his name is whole, and the bar keeps one control, "Menu", for the works and the sections (see below). */
+@media (max-width: 520px) {
+  .bar { column-gap: 10px; font-size: 14px; }
+  .bar__name { flex: none; overflow: visible; text-overflow: clip; }
+  .bar .bar__nav { gap: 8px; }
+  .bar .bar__nav .bar__opt { display: none; }
+}
+@media (max-width: 360px) {
+  .bar { padding: 0 14px; column-gap: 8px; font-size: 13.5px; }
+  .bar .bar__nav { gap: 4px; }
+}
+.bar__nav { display: flex; gap: clamp(16px, 2.4vw, 36px); white-space: nowrap; }
+.bar__nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--fg-2); font-weight: 500; transition: color 0.18s; }
+.bar__nav a:hover, .bar__nav a[aria-current="true"] { color: var(--fg); }
+.bar__nav a[aria-current="true"]::after {
+  content: ""; position: absolute; left: 2px; right: 2px; bottom: 6px; height: 2px; background: var(--amber);
+}
+
+
+/* Which work, and which chapter of it. The chapter row is the second level. This is the first: while a stage is in the
+   window the bar's "Work" becomes the switcher, "02 / 05 Performer", which opens a short list of the works with their
+   running times; on a phone one "Menu" button opens the same list with the page's sections. The list lies over the
+   page under the bar and moves nothing. */
+.bar__menuwrap { display: flex; align-items: center; }
+.bar__works, .bar__menubtn { display: none; }
+.bar__works, .bar__menubtn {
+  align-items: center; gap: 0.55em; min-height: 44px; margin: 0; padding: 0 2px; background: none; border: 0; cursor: pointer;
+  color: var(--fg-2); font: inherit; font-weight: 500; white-space: nowrap; transition: color 0.18s; position: relative;
+}
+.bar__works:hover, .bar__menubtn:hover, .bar__works[aria-expanded="true"], .bar__menubtn[aria-expanded="true"] { color: var(--fg); }
+.bar__n { font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.bar__w { color: var(--fg); }
+.bar__caret { transition: transform 0.25s ease; }
+[aria-expanded="true"] > .bar__caret { transform: rotate(180deg); }
+.bar.in-stage .bar__works { display: inline-flex; }
+.bar.in-stage .bar__works::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 6px; height: 2px; background: var(--amber); }
+.bar.in-stage .bar__work { display: none; }
+.bar__nav .menu {
+  position: absolute; top: calc(100% + 2px); right: var(--gutter); width: min(340px, calc(100vw - 2 * var(--gutter)));
+  padding: 10px 6px 8px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 8px;
+  background: rgba(8, 8, 11, 0.96); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); white-space: normal;
+}
+.bar__nav .menu[hidden] { display: none; }
+.menu ol, .menu ul { margin: 0; padding: 0; list-style: none; }
+.menu__h { margin: 0 10px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2); }
+.bar__nav .menu a {
+  position: relative; display: grid; grid-template-columns: 2.4em 1fr auto; align-items: center; column-gap: 8px; min-height: 40px; padding: 0 10px;
+  border-radius: 6px; color: var(--fg-2); font-weight: 500; text-decoration: none;
+}
+.bar__nav .menu a:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.bar__nav .menu a[aria-current="true"] { color: var(--fg); }
+.bar__nav .menu a[aria-current="true"]::after { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; right: auto; width: 2px; height: auto; background: var(--amber); }
+.menu__all { grid-template-columns: 1fr !important; }
+.menu__n, .menu__d { font-variant-numeric: tabular-nums; color: var(--fg-2); font-size: 0.93em; }
+.menu__t { color: inherit; }
+.menu__sections { display: none; margin-top: 6px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+.bar__nav .menu__sections a { grid-template-columns: 1fr; }
+@media (max-width: 900px), (max-height: 520px) and (orientation: landscape) {
+  .bar__nav > a { display: none; }
+  .bar.in-stage .bar__work { display: none; }
+  .bar__works, .bar.in-stage .bar__works { display: none; }
+  .bar__menubtn { display: inline-flex; min-width: 44px; justify-content: flex-end; }
+  .bar__nav .menu { left: 0; right: 0; width: auto; background: var(--show); border-radius: 0 0 10px 10px; border-width: 0 0 1px; padding: 12px var(--gutter) 10px; max-height: calc(100svh - var(--bar-h)); overflow: auto; }
+  .bar__nav .menu a { min-height: 48px; padding: 0 4px; font-size: 17px; }
+  .bar__nav .menu a[aria-current="true"]::after { left: -10px; }
+  .menu__sections { display: block; }
+  .menu__h { margin-left: 4px; }
+}
+
+/* ---------- one stressed phrase ----------
+   The page's one device for a key moment inside running text: the phrase in the full text colour and a heavier weight, the rest
+   of the paragraph in the secondary colour. In the content it is [[the phrase]]; screen readers read it as plain text. At most
+   one in a paragraph or a slide. No underline, no accent colour, no box. */
+.mark { font-style: normal; font-weight: 700; color: var(--fg); }
+
+/* ---------- cover ---------- */
+
+.cover {
+  --word: clamp(72px, min(23vw, 28svh), 380px); /* the giant word: a company's name, or his first name */
+  --name: calc(var(--word) * 0.74); /* his first name is nine letters long, the company's seven */
+  position: relative; overflow: hidden;
+  display: flex; align-items: flex-end;
+  min-height: 100vh; min-height: 100svh;
+  padding: calc(var(--bar-h) + 24px) var(--gutter) clamp(36px, 8svh, 84px);
+}
+
+/* The portrait is large, taller than the window, and melts into the page: its left, right and bottom edges are masked away.
+   The giant word comes up to his shoulder and the greeting line sits on the dark beside his head. */
+.cover__portrait {
+  position: absolute; top: -8%; height: 122%; right: -6vw;
+  width: min(calc(122svh * 0.6667), 62vw);
+  pointer-events: none;
+}
+.cover__portrait picture { display: contents; }
+.cover__portrait img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24%, #000 76%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 7%, #000 74%, transparent 99%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24%, #000 76%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 7%, #000 74%, transparent 99%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.cover__text { position: relative; z-index: 2; max-width: 64rem; }
+.cover__head { font-weight: inherit; }
+.cover__head > span { display: block; }
+.cover__hello {
+  font-size: clamp(17px, 1.4vw, 21px); font-weight: 500; line-height: 1.1;
+  color: rgba(244, 241, 234, 0.7);
+  margin-bottom: clamp(0px, 0.4svh, 4px); /* close above the giant word, one phrase with it */
+}
+/* The giant word: the company on a page written for one, his name on the page for everyone. */
+.cover__giant {
+  font-weight: 800; font-stretch: 62%; text-transform: uppercase;
+  font-size: var(--name);
+  line-height: 0.86; letter-spacing: -0.008em;
+}
+.cover__head .cover__giant { font-size: var(--word); }
+/* The line is moved left by its first capital's bearing, so the stem meets the left edge of the text under it. */
+.cover__giant .ln { display: block; overflow: hidden; padding: 0.02em 0.04em 0.03em; margin: -0.02em -0.04em -0.03em calc(-0.04em - var(--lsb)); }
+.cover__giant .ln > span { display: block; }
+.cover__display {
+  margin-top: clamp(10px, 2svh, 20px); max-width: 14em;
+  font-weight: 700; font-stretch: 78%; font-size: clamp(22px, min(3vw, 5.4svh), 46px); line-height: 1.06; letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.cover__head .cover__display { font-size: clamp(22px, min(3vw, 5.4svh), 46px); max-width: 14em; }
+.cover__lead {
+  margin-top: clamp(14px, 2.6svh, 26px);
+  font-size: clamp(17px, 1.45vw, 21px); line-height: 1.45;
+  max-width: 27em;
+  color: rgba(244, 241, 234, 0.7);
+  text-wrap: pretty;
+}
+/* One line, for the reader the page is written for: the point of the page, in the full text colour. */
+.cover__meta { margin-top: clamp(12px, 2.2svh, 22px); font-size: 15px; line-height: 1.35; }
+.cover__role { font-size: 17px; font-weight: 500; color: var(--fg); }
+.cover__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(16px, 3svh, 30px); }
+
+/* "Show me" is a disclosure: a press opens the list of the films (the same list as the bar's works switcher), a choice
+   glides to that film. It opens above the button on a laptop (the cover ends at the bottom of the window) and as a
+   full-width list under it on a phone. Without JavaScript the button is a plain link to the index. */
+.pick { position: relative; display: inline-flex; }
+.pick__btn { gap: 10px; }
+.pick__caret { transition: transform 0.25s ease; }
+.pick__btn[aria-expanded="true"] .pick__caret { transform: rotate(180deg); }
+.pick__plain { display: none; }
+.no-js .pick__plain { display: inline-flex; }
+.no-js .pick__btn, .no-js .pick__list { display: none; }
+.pick__list {
+  position: absolute; z-index: 30; left: 0; bottom: calc(100% + 8px); width: max(100%, 320px);
+  padding: 6px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 8px;
+  background: var(--show); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+.pick__list[hidden] { display: none; }
+/* While the list is open the words it lies over step back, so no half-covered line competes with it. */
+@media (min-width: 901px), (orientation: landscape) {
+  .cover__display, .cover__lead, .cover__meta { transition: opacity 0.25s ease, color 0.25s ease; }
+  .cover.is-picking .cover__lead, .cover.is-picking .cover__meta { opacity: 0.16; }
+  .cover.is-picking .cover__display { color: color-mix(in srgb, var(--fg) 16%, transparent); }
+}
+.pick__list ol { margin: 0; padding: 0; list-style: none; }
+.pick__list a {
+  display: grid; grid-template-columns: 2.2em 1fr auto; align-items: center; column-gap: 8px; min-height: 44px; padding: 0 12px;
+  border-radius: 6px; color: var(--fg-2); font-size: 16px; font-weight: 500; text-decoration: none;
+}
+.pick__list a:hover, .pick__list a:focus-visible { color: var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.pick__n, .pick__d { font-variant-numeric: tabular-nums; font-size: 0.93em; color: var(--fg-2); }
+.pick__t { color: var(--fg); }
+@media (max-width: 900px) and (orientation: portrait) {
+  .cover__actions { position: relative; }
+  .pick { position: static; }
+  .cover.is-picking { overflow-x: clip; overflow-y: visible; z-index: 5; } /* the list runs past the cover's foot */
+  .pick__list { top: calc(100% + 8px); bottom: auto; left: 0; right: 0; width: auto; background: var(--show); }
+  .pick__list a { min-height: 48px; padding: 0 8px; font-size: 17px; }
+}
+
+@keyframes cover-up { from { transform: translateY(104%); } to { transform: none; } }
+@keyframes cover-in { from { opacity: 0; } to { opacity: 1; } }
+.cover__portrait { animation: cover-in 1s ease-out both; }
+.cover__giant .ln > span { animation: cover-up 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) 0.14s both; }
+.cover__giant .ln:nth-child(2) > span { animation-delay: 0.3s; }
+.cover__hello { animation: cover-in 0.5s ease-out 0.1s both; }
+.cover__display { animation: cover-in 0.55s ease-out 0.5s both; }
+.cover__rest { animation: cover-in 0.55s ease-out 0.62s both; }
+
+/* ---------- index ---------- */
+
+.index {
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: calc(var(--bar-h) + 3svh) var(--gutter) 3svh;
+}
+.index__head h2, .fit h2, .answers h2 {
+  font-weight: 750; font-stretch: 75%; color: var(--fg);
+  font-size: var(--h2); line-height: 1; letter-spacing: -0.012em;
+}
+/* Under the heading: first what is true of all of it, in the text colour and a size up, then how to watch. */
+.index__lead { margin-top: 14px; max-width: 40em; font-size: clamp(19px, 1.65vw, 24px); font-weight: 500; line-height: 1.3; color: var(--fg-2); text-wrap: pretty; }
+
+.index__body {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap); align-items: start; width: min(100%, var(--grid-w));
+  margin-top: clamp(14px, 2.8svh, 40px);
+}
+/* The two lists are laid out on the body's own grid, so that the preview can be as tall as the main rows alone:
+   its top is the first row's top, its bottom the last main row's bottom. */
+.index__lists { display: contents; }
+.works { grid-column: 1 / 7; grid-row: 1; }
+/* The preview frame has the picture's own shape, 16:9, as wide as the right half and never taller than the list: nothing
+   letterboxed, nothing cropped. It lies beside the rows without setting their height. */
+.index__body { position: relative; }
+.preview { position: absolute; top: 0; right: 0; width: calc((100% - var(--col-gap)) / 2); max-height: 100%; aspect-ratio: 16 / 9; }
+.work {
+  display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline;
+  padding: clamp(8px, 1.6svh, 18px) 0 clamp(9px, 1.8svh, 20px);
+  border-top: 1px solid var(--rule);
+  text-decoration: none; position: relative;
+  color: rgba(244, 241, 234, 0.62); transition: color 0.25s;
+}
+.works li:last-child .work { border-bottom: 1px solid var(--rule); }
+.work::before { content: ""; position: absolute; left: 0; top: -1px; width: 0; height: 2px; background: var(--amber); transition: width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.work__n, .work__d { font-variant-numeric: tabular-nums; font-size: 15px; }
+.work__t {
+  grid-column: 2; font-weight: 700; font-stretch: 80%;
+  font-size: clamp(24px, min(2.3vw, 4.6svh), 40px); line-height: 1.04; letter-spacing: -0.01em; color: inherit; text-wrap: balance;
+}
+.work__d { grid-column: 3; grid-row: 1; }
+.work__l { grid-column: 2; margin-top: 5px; font-size: clamp(14px, 1.15vw, 17px); line-height: 1.38; max-width: 40em; }
+.work__poster { display: none; }
+.work picture, .preview__item picture { display: contents; } /* the image inside is the grid item and the layer */
+.work.is-active, .work:hover { color: var(--fg); }
+/* The ring stands off the row far enough not to cut the words of the rows and the label around it. */
+.work:focus-visible { outline-offset: 8px; border-radius: 4px; }
+.work.is-active::before { width: 3.2em; }
+.work__l { color: rgba(244, 241, 234, 0.62); }
+.work.is-active .work__l, .work:hover .work__l { color: rgba(244, 241, 234, 0.86); }
+
+.preview { min-height: 0; border-radius: 6px; overflow: hidden; background: var(--show); box-shadow: 0 0 0 1px var(--rule); }
+.preview__item { position: absolute; inset: 0; opacity: 0; }
+.preview__item.was-active { opacity: 1; z-index: 1; }
+.preview__item.is-active { opacity: 1; z-index: 2; animation: preview-in 0.5s ease both; }
+.preview__item img, .preview__item video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } /* the picture whole, never cropped */
+.preview__item video { opacity: 0; transition: opacity 0.5s ease; }
+.preview__item video.is-under { opacity: 1; z-index: 1; }
+.preview__item video.is-on { opacity: 1; z-index: 2; }
+@keyframes preview-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- stage ---------- */
+
+.stage {
+  color: var(--fg);
+  /* The heading sizes, and how much of the window the heading block, ruler and margins take. */
+  /* A compact heading block (about 130 px on a laptop) leaves the canvas as much of the window as it can have. */
+  --hs: clamp(32px, 2.8vw, 42px);
+  --ts: clamp(38px, 3.4vw, 52px);
+  /* Everything above the film (meta line, heading, sentence, the chapter row) and the ground under it (28 px). */
+  --chrome: calc(var(--ts) * 1.04 + 168px);
+  --col-w: calc((100svh - var(--bar-h) - var(--chrome)) * 16 / 9);
+}
+
+/* A work is one screen: the section is exactly one window high, nothing is pinned and nothing steps with the scroll. */
+.stage__run { display: grid; height: 100vh; height: 100svh; padding-top: var(--bar-h); box-sizing: border-box; }
+.stage__sticky {
+  grid-area: 1 / 1; align-self: stretch; min-height: 0;
+  display: flex; justify-content: center;
+  padding: 0 var(--gutter);
+}
+.chapters { grid-area: 1 / 1; pointer-events: none; }
+
+.stage__col {
+  touch-action: pan-y pinch-zoom; /* a horizontal swipe on the film steps a chapter; vertical panning stays the browser's */
+  position: relative;
+  width: min(100%, var(--col-w));
+  display: grid; align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "no" "heading" "sentence" "ruler" "screen";
+  padding: 18px 0 28px; /* the film always has ground under it, whatever the window */
+  opacity: var(--vis, 1);
+}
+
+.stage__no {
+  grid-area: no; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.2;
+  color: var(--amber); font-variant-numeric: tabular-nums; min-height: 1.2em;
+}
+.stage__no .of { color: color-mix(in srgb, var(--fg) 62%, transparent); }
+.stage__nums, .stage__name { display: none; } /* the chapter row has the names; the phone's row has none, so it says them here */
+.stage__heading {
+  grid-area: heading; display: flex; align-items: flex-end;
+  height: calc(var(--ts) * 1.04); margin-top: 2px;
+  font-weight: 750; font-stretch: 68%;
+  font-size: var(--ts); line-height: 1.04; letter-spacing: -0.012em;
+  margin-left: -0.03em; white-space: nowrap;
+}
+.stage__sentence {
+  grid-area: sentence; margin-top: 3px; min-height: 2.72em;
+  font-size: clamp(15px, 1.2vw, 17px); line-height: 1.36; max-width: 52em;
+  color: color-mix(in srgb, var(--fg) 70%, transparent); text-wrap: pretty;
+}
+/* The work's name stays; the line under it is the chapter's caption, two lines reserved, and it changes with a short fade. */
+.stage__no, .stage__sentence { transition: opacity 0.3s ease; }
+.stage__col.is-changing .stage__no, .stage__col.is-changing .stage__sentence { opacity: 0; }
+
+/* The film's buttons lie over the right end of the number's row without making it taller. */
+.stage__tools { grid-area: no; justify-self: end; align-self: start; align-items: flex-start; z-index: 3; display: flex; gap: 8px; height: 0; overflow: visible; }
+.stage__play {
+  padding: 6px 14px 7px; margin-top: 2px; border: 1px solid color-mix(in srgb, var(--fg) 40%, transparent); border-radius: 6px;
+  background: none; color: var(--fg); font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.stage__play[hidden] { display: none; }
+.stage__play:hover, .stage__play.is-playing { background: var(--fg); color: var(--show); }
+/* Without JavaScript the film is a plain player under the text. */
+.stage__filmplain--page { display: none; }
+.no-js .stage__filmplain--page { display: block; padding: 40px var(--gutter) 0; }
+
+.screen {
+  grid-area: screen; position: relative; isolation: isolate; overflow: hidden;
+  aspect-ratio: 16 / 9; margin-top: 8px;
+  border-radius: 6px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 9%, transparent);
+}
+.screen__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--show); }
+/* A press on the film: one real button over all of it (Space and Enter on it pause and play). */
+.screen__hit { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.screen__hit[hidden] { display: none; }
+/* The sound control: one small button in a corner of the film, inside the frame. An icon with a short word; a phone has the
+   icon alone, 44 px to touch, inside the picture's free zone. */
+.screen__tools { grid-area: screen; justify-self: end; align-self: end; z-index: 3; margin: 12px; display: flex; }
+.ctl {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 10px; margin: 0; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--fg) 26%, transparent); border-radius: 6px; color: var(--fg); font: inherit; font-size: 13px; font-weight: 600;
+  background: color-mix(in srgb, var(--show) 66%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+.ctl[hidden] { display: none; }
+.ctl:hover { background: var(--fg); color: var(--show); }
+.ctl.is-on { border-color: color-mix(in srgb, var(--amber) 70%, transparent); }
+.ctl__icon { display: inline-flex; line-height: 0; }
+.screen__layer { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; }
+.screen__layer.is-on { opacity: 1; }
+.screen__layer[hidden] { display: none; }
+
+/* The chapter row: a progress bar in segments, one per chapter, above the film. Each segment is a name over a thin
+   track that runs across its whole width. A track is empty (a hairline) before its chapter, fills in the accent
+   while the chapter plays and is full when it rests, and stays full, at reduced strength, once it is passed. In film
+   mode the fill runs on through the segments from the film's time and the time left shows at the right end.
+   The fill is decoration (aria-hidden); stage.js sets --f (0 to 1) on it. */
+.ruler__row {
+  grid-area: ruler; container-type: inline-size;
+  display: flex; align-items: flex-end; margin-top: 10px;
+}
+.ruler { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 8px; }
+.ruler li { flex: 1 1 auto; min-width: min-content; display: flex; } /* never narrower than the longest word of its name */
+.ruler li:last-child { margin-left: 12px; } /* "How it is built" is set apart from the film's chapters */
+.ruler button {
+  display: flex; flex-direction: column; justify-content: flex-end; width: 100%; margin: 0; padding: 4px 0 0; background: none; border: 0; text-align: left; cursor: pointer;
+  color: color-mix(in srgb, var(--fg) 60%, transparent); transition: color 0.6s ease;
+}
+.ruler__label { display: block; margin-bottom: 7px; font-size: clamp(9.5px, 1.5cqw, 12px); font-weight: 600; letter-spacing: 0.12em; line-height: 1.15; text-transform: uppercase; }
+.ruler__track { display: block; position: relative; height: 2px; overflow: hidden; border-radius: 1px; background: color-mix(in srgb, var(--fg) 16%, transparent); }
+.ruler__fill { position: absolute; inset: 0; transform: scaleX(var(--f, 0)); transform-origin: 0 50%; background: color-mix(in srgb, var(--fg) 46%, transparent); transition: background-color 0.6s ease; }
+.ruler button[aria-current="true"] .ruler__fill { background: var(--amber); }
+.ruler button:hover { color: var(--fg); }
+.ruler button[aria-current="true"] { color: var(--fg); }
+/* The time left in the film, at the right end of the row (laptop): it goes when the film ends. */
+.ruler__left {
+  flex: none; width: 0; margin-bottom: 7px; overflow: hidden; opacity: 0; text-align: right; white-space: nowrap;
+  font-size: 13px; font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--fg-2);
+  transition: width 0.6s ease, opacity 0.6s ease;
+}
+.stage:not(.is-ended) .ruler__left { width: 4.6em; opacity: 1; }
+/* A ring on a chapter name only for the keyboard: a mouse click never leaves a box around it (app.js sets html.kbd). */
+.stage :focus-visible { outline: 0; }
+.kbd .stage :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
+
+/* A stage's words are real for assistive technology and for crawlers while the script draws the visible
+   copies: clipped to nothing, never visibility: hidden or display: none. */
+.chapter h2, .chapter h3, .chapter p, .chapter ul { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* how it is built: the last state of a stage, a clean slide. The film fades fully out under an opaque
+   panel; the facts and "Where it stops" make one even grid of two columns, centred in the canvas. */
+.screen__video { transition: opacity 0.6s ease; }
+.stage.is-built .screen__video { opacity: 0; }
+.screen__built {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(14px, 2.4vw, 36px) clamp(20px, 3.8vw, 64px);
+  background: var(--show);
+}
+/* The grid takes the panel's height (less its margins): the rows share what the facts leave, and each fact
+   sits in the middle of its row, so there is no empty band above the first rule or below the last. */
+.built__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 auto; min-height: 0; max-height: 100%; border-bottom: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); }
+.built__grid > div { display: flex; flex-direction: column; justify-content: center; padding: clamp(8px, 1.6svh, 18px) 0 clamp(9px, 1.8svh, 20px); border-top: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); }
+.built__grid > div:nth-child(odd) { padding-right: clamp(14px, 2vw, 36px); }
+.built__grid > div:nth-child(even) { padding-left: clamp(14px, 2vw, 36px); }
+.built__grid dt { font-size: clamp(13px, 1.05vw, 18px); font-weight: 600; color: var(--fg-2); }
+.built__grid dd { margin-top: 5px; font-size: clamp(18px, 1.8vw, 32px); line-height: 1.3; }
+/* The one accent: "Where it stops". An odd number of facts leaves it the grid's last cell; an even number
+   makes it the last row, across both columns, between the same rules. */
+.built__grid .built__label { color: var(--amber); }
+.built__grid > div:last-child:nth-child(odd) { grid-column: 1 / -1; padding-right: 0; }
+
+/* slates: draft mode only */
+.slate {
+  display: flex; flex-direction: column; justify-content: center; gap: 0.45em;
+  height: 100%; padding: 6% 7%;
+  background: repeating-linear-gradient(135deg, #0b0c0e 0 16px, #101114 16px 32px);
+  color: #c6c9cf; font-size: clamp(11px, 1.2vw, 17px); line-height: 1.4;
+}
+.slate__kicker { color: var(--amber); font-weight: 700; }
+.slate__file { color: #fff; font-weight: 700; font-size: 1.3em; line-height: 1.25; overflow-wrap: anywhere; }
+.slate__spec { color: var(--fg-2); }
+.slate__shot { margin-top: 0.5em; max-width: 38em; }
+
+/* ---------- the ask: the same room ---------- */
+
+.fit, .answers, .letter, .contact {
+  min-height: 100vh; min-height: 100svh;
+  display: flex; align-items: center;
+  padding: calc(var(--bar-h) + 2svh) var(--gutter) 4svh;
+  --stmt: clamp(20px, min(2.3vw, 3.6svh), 36px); /* a statement of the fit; the giants never go below one and a half of it */
+}
+.fit__in, .answers__in, .letter__in, .contact__in { width: min(100%, var(--grid-w)); }
+/* Four statements and three giants on one screen: a smaller statement than the other slides' (the phone's own sizes follow below). */
+.fit { --stmt: clamp(20px, min(1.9vw, 3.1svh), 32px); }
+.contact h2 {
+  font-weight: 800; font-stretch: 62%; text-transform: uppercase; font-size: clamp(56px, min(11.5vw, 19svh), 190px);
+  line-height: 0.86; letter-spacing: -0.008em; margin-left: calc(-1 * var(--lsb));
+}
+/* The giant capitals carry more room above their caps than the other titles: lifted so that their caps stand on the
+   same line as "Three things", "The fit", "Short answers" and the salutation. */
+@media (min-width: 901px) { .contact h2 { margin-top: -0.034em; } }
+
+/* the two-column slides share the grid: twelve columns, the right half starts at the seventh */
+.fit__lists, .qa div, .letter__in, .contact__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
+
+/* fit: the three things he has not done are the giants; what he has done is three numbered statements */
+.fit__lists { margin-top: clamp(18px, 4svh, 44px); }
+.fit__lack { grid-column: 1 / 7; }
+.fit__bring { grid-column: 7 / 13; }
+.fit__lists h3 { padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; font-weight: 600; color: var(--fg-2); }
+.fit__lack ul { margin-top: clamp(6px, 1.4svh, 14px); }
+.fit__lack li {
+  font-weight: 800; font-stretch: 62%; line-height: 0.92; letter-spacing: -0.012em; margin-left: calc(-1 * var(--lsb));
+  font-size: max(calc(var(--stmt) * 1.5), min(8.4vw, 17svh, 160px)); /* scales with the window, in every layout */
+}
+.fit__bring ol { margin-top: clamp(4px, 1svh, 10px); counter-reset: say; }
+.fit__bring li { counter-increment: say; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); padding: clamp(8px, 1.6svh, 18px) 0 clamp(10px, 1.8svh, 20px); border-bottom: 1px solid var(--rule); font-size: var(--stmt); line-height: 1.2; font-weight: 600; text-wrap: pretty; }
+.fit__bring li::before { content: counter(say, decimal-leading-zero); font-size: 0.5em; font-weight: 500; line-height: 2.4; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.fit__close { margin-top: clamp(16px, 4svh, 40px); max-width: 36em; font-size: clamp(18px, 1.7vw, 26px); line-height: 1.4; color: var(--fg-2); text-wrap: pretty; }
+
+/* short answers: the question in the left half, the answer from the seventh column */
+.qa { margin-top: clamp(18px, 4svh, 48px); border-top: 1px solid var(--rule); }
+.qa div { align-items: baseline; padding: clamp(12px, 2.6svh, 28px) 0; border-bottom: 1px solid var(--rule); }
+.qa dt { grid-column: 1 / 7; font-weight: 600; font-size: clamp(16px, 1.45vw, 22px); color: var(--fg-2); }
+.qa dd { grid-column: 7 / 13; font-size: clamp(19px, 1.7vw, 27px); line-height: 1.3; font-weight: 500; text-wrap: pretty; }
+
+/* letter: the salutation in the left half, the text from the seventh column */
+/* The salutation's baseline is the first line of the text's baseline; the signature closes the text column. */
+.letter__in { align-items: baseline; }
+.letter__side { grid-column: 1 / 7; }
+.letter__body { grid-column: 7 / 13; }
+.letter__salutation { font-weight: 750; font-stretch: 75%; font-size: var(--h2); line-height: 1.02; letter-spacing: -0.012em; color: var(--fg); text-wrap: balance; }
+.letter__body p { font-size: clamp(16px, min(1.5vw, 2.7svh), 24px); line-height: 1.42; max-width: 32em; text-wrap: pretty; }
+.letter__body p + p { margin-top: 0.7em; }
+.letter__body p, .contact__line { color: color-mix(in srgb, var(--fg) 76%, transparent); }
+.letter__body .letter__salutation, .letter__body .letter__signature { color: var(--fg); }
+.letter__body .letter__signature { margin-top: clamp(14px, 3svh, 30px); font-weight: 750; font-stretch: 75%; font-size: clamp(24px, 2.6vw, 40px); line-height: 1.02; letter-spacing: -0.01em; }
+
+/* contact: the form in the left half, the direct ways from the seventh column */
+.contact__in { display: flex; flex-direction: column; min-height: calc(100svh - var(--bar-h) - 6svh); }
+.contact__main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.contact__grid { margin-top: clamp(18px, 4svh, 40px); }
+/* The line, the form and the direct ways lie on the slide's own grid: the line over the form on the left, and the
+   ways on the right start on the line of the first field. */
+.contact { --form-gap: clamp(4px, 1.4svh, 16px); --field-gap: clamp(6px, 1.4svh, 14px); }
+.contact__write { display: contents; }
+.contact__line { grid-column: 1 / 7; grid-row: 1; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.4; max-width: 30em; text-wrap: pretty; }
+.form__wrap { grid-column: 1 / 7; grid-row: 2; }
+.contact__ways { grid-column: 7 / 13; grid-row: 2; align-self: start; margin-top: calc(var(--form-gap) + var(--field-gap) - 12px); }
+.form { margin-top: var(--form-gap); max-width: 44em; }
+.form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form__pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+.field { margin-top: var(--field-gap); }
+.field label { display: block; font-weight: 600; font-size: 14px; color: var(--fg-2); }
+.field label span { margin-left: 0.4em; font-weight: 400; color: var(--fg-3); }
+.field input, .field textarea {
+  display: block; width: 100%; padding: 6px 0 9px; min-height: 48px;
+  border: 0; border-bottom: 2px solid var(--fg-3); border-radius: 0; background: transparent;
+  font-size: clamp(18px, 1.5vw, 22px); font-weight: 500; line-height: 1.3; transition: border-color 0.18s;
+}
+.field textarea { min-height: calc(3.9em + 15px); resize: none; } /* three lines */
+.field input:hover, .field textarea:hover { border-bottom-color: var(--fg-2); }
+.field ::placeholder { color: var(--fg-3); opacity: 1; font-weight: 400; }
+.field input:focus-visible, .field textarea:focus-visible { outline: 0; border-bottom-color: var(--amber); }
+/* The page's own message under the field: its colour is the secondary text, the accent is the field's line. */
+.field__msg { display: block; min-height: 1.4em; padding-top: 3px; font-size: 14px; line-height: 1.3; color: var(--fg-2); }
+.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-bottom-color: var(--amber); }
+.form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: clamp(10px, 2svh, 22px); }
+.form__status { color: var(--fg-2); }
+.form__error { margin-bottom: 4px; padding: 12px 14px 13px; border: 1.5px solid var(--amber); border-radius: 6px; font-weight: 600; }
+/* The form and its confirmation share one cell: the form stays, unseen, so the slide never changes height. */
+.form__wrap { display: grid; }
+.form__wrap > * { grid-area: 1 / 1; }
+.form__wrap.is-sent .form { visibility: hidden; }
+.form__done { align-self: start; margin-top: clamp(8px, 2svh, 22px); font-size: clamp(24px, 2.5vw, 38px); font-weight: 750; font-stretch: 75%; line-height: 1.1; }
+
+.contact__ways { border-top: 1px solid var(--rule); }
+.contact__ways a { display: block; min-height: 52px; padding: 11px 0 13px; border-bottom: 1px solid var(--rule); text-decoration: none; }
+.contact__ways small { display: block; font-size: 14px; color: var(--fg-3); }
+.contact__ways span { display: block; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.contact__ways a:hover span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+
+
+/* ---------- cursor ---------- */
+
+/* Two layers. .cursor-ink holds the arrowhead's fill, blended with the page by difference (a blend only
+   sees the page when nothing that fades lies between, so it has a layer to itself). .cursor holds what is
+   solid: the arrowhead's dark 1 px outline, which keeps it visible over the mid-greys where the blended fill
+   fades away, the dot and the pill, which read over any frame of a film. */
+.cursor, .cursor-ink { display: none; }
+html.has-cursor .cursor, html.has-cursor .cursor-ink { display: block; position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+html.has-cursor .cursor-ink { mix-blend-mode: difference; }
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor input:not([type="range"]):not([type="hidden"]), html.has-cursor textarea { cursor: text !important; }
+/* .cursor__pos only moves (its transform is the pointer position, set in the pointer event).
+   Everything that changes the shape lives inside it, around an origin that is the pointer. */
+.cursor__pos { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; opacity: 0; transition: opacity 0.15s linear; }
+.is-on > .cursor__pos { opacity: 1; }
+.is-text > .cursor__pos, .is-away > .cursor__pos { opacity: 0; }
+.cursor__shape { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; scale: 0.4; transition: scale 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.is-on .cursor__shape { scale: 1; }
+.is-down .cursor__shape { scale: 0.85; transition-duration: 0.08s; }
+.cursor__tip { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.cursor__arrow { position: absolute; left: -9px; top: -1.2px; transform-origin: 9px 1.2px; overflow: visible; transition: scale 0.15s ease, opacity 0.15s ease; }
+.cursor__dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #f4f1ea; box-shadow: 0 0 0 1px rgba(8, 8, 11, 0.7); scale: 0; transition: scale 0.15s ease; }
+.is-thing .cursor__arrow { scale: 0; opacity: 0; }
+.is-thing .cursor__dot { scale: 1; }
+.cursor__pill {
+  position: absolute; left: 14px; top: 18px; width: 0; height: 22px; overflow: hidden;
+  border-radius: 11px; background: #f4f1ea; color: #08080b; opacity: 0; scale: 0.6; transform-origin: left top;
+  transition: width 0.22s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.15s linear, scale 0.2s ease;
+}
+.has-word .cursor__pill { opacity: 1; scale: 1; }
+.cursor__pill span { display: block; padding: 0 12px; font-size: 12px; font-weight: 600; line-height: 22px; white-space: nowrap; width: max-content; }
+
+/* ---------- draft ---------- */
+
+.draft {
+  position: fixed; z-index: 60; left: 12px; bottom: 12px; padding: 8px 12px 9px; border-radius: 6px;
+  background: var(--amber); color: #000; font-size: 13px; font-weight: 600; line-height: 1.2;
+}
+
+/* ---------- plain pages: shot list, not found ---------- */
+
+.plain { background: #f4f5f7; color: #0c0d10; }
+.lost, .shots { padding: clamp(40px, 9vh, 96px) var(--gutter); }
+.lost h1, .shots h1 { font-weight: 800; font-stretch: 62%; font-size: clamp(48px, 8vw, 120px); line-height: 0.9; letter-spacing: -0.012em; margin-bottom: 0.3em; }
+.lost .lede, .shots .lede { margin-bottom: 1.2em; font-size: 20px; max-width: 34em; }
+.plain .key { border-color: #0c0d10; color: #0c0d10; }
+.plain .key--solid:hover { color: #0c0d10; border-color: #0c0d10; }
+.shots__spec { max-width: 60em; margin-bottom: 40px; border-top: 1px solid #cdd0d6; }
+.shots__spec li { padding: 10px 0 11px; border-bottom: 1px solid #cdd0d6; }
+.shots__project { margin-top: 48px; }
+.shots__project h2 { font-weight: 750; font-stretch: 75%; font-size: 30px; line-height: 1; margin-bottom: 14px; }
+.shots table { width: 100%; border-collapse: collapse; border-top: 2px solid #000; }
+.shots th, .shots td { text-align: left; vertical-align: top; padding: 12px 20px 13px 0; border-bottom: 1px solid #cdd0d6; font-weight: 400; }
+.shots thead th { font-weight: 700; }
+.shots tbody th { font-weight: 600; width: 15em; }
+.shots td:nth-child(2) { width: 24em; }
+.shots code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em; overflow-wrap: anywhere; }
+.shots__kind { font-weight: 400; color: #5b6068; font-size: 14px; }
+.shots__state { white-space: nowrap; font-weight: 600; padding-right: 0; }
+.shots__state--wait { color: #a44d00; }
+.shots > p:first-child { margin-bottom: 20px; }
+.plain :focus-visible { outline-color: #0c0d10; }
+@media (max-width: 700px) {
+  .shots thead { display: none; }
+  .shots tr, .shots th, .shots td { display: block; width: auto !important; padding-right: 0; }
+  .shots th, .shots td { border-bottom: 0; padding-bottom: 4px; }
+  .shots tr { padding-bottom: 12px; border-bottom: 1px solid #cdd0d6; }
+}
+
+/* ---------- no script ---------- */
+
+.no-js .stage__sticky { display: none; }
+.no-js .stage__run { display: block; }
+.no-js .chapters { padding: 80px var(--gutter) 0; }
+.no-js .chapter, .no-js .chapter:first-child, .no-js .chapter:last-child { min-height: 0; padding-bottom: 2.2em; }
+.no-js .chapter h2, .no-js .chapter h3, .no-js .chapter p, .no-js .chapter ul { position: static; width: auto; height: auto; clip-path: none; white-space: normal; overflow: visible; }
+.no-js .chapter h2 { font-weight: 750; font-stretch: 68%; font-size: 40px; line-height: 1.1; margin-bottom: 0.3em; }
+.no-js .chapter ul { margin: 0.6em 0; }
+.no-js .chapter li { list-style: none; color: color-mix(in srgb, var(--fg) 78%, transparent); }
+.no-js .chapter h3 { font-weight: 750; font-stretch: 68%; font-size: 32px; line-height: 1.1; margin-bottom: 0.3em; }
+.no-js .chapter p { max-width: 36em; color: color-mix(in srgb, var(--fg) 78%, transparent); }
+.no-js .chapter img { width: 100%; max-width: 60rem; height: auto; margin-top: 14px; border-radius: 6px; }
+
+/* ---------- narrower ---------- */
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .contact__write { display: block; grid-column: 1 / -1; grid-row: 1; }
+  .contact__ways { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; margin-top: 20px; }
+}
+
+@media (max-width: 760px) {
+  .ruler__label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/*
+  A phone, upright or on its side: the stage fills the screen. The heading
+  block lies over the top of the picture and the sentence and ruler over the
+  bottom, each on a soft scrim. The films keep those two zones free.
+  stage.js reads this same condition (IMMERSIVE), and TALL for the tall cuts.
+*/
+@media (max-width: 900px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape) {
+  .stage { --col-w: 100vw; }
+  .stage__sticky { padding: 0; }
+  .stage__col {
+    width: 100%; height: 100%; padding: 0; align-content: stretch;
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas: "no" "ruler" "heading" "gap" "sentence";
+  }
+  .stage__col::before, .stage__col::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
+  .stage__col::before { top: 0; height: 26%; background: linear-gradient(to bottom, color-mix(in srgb, var(--show) 92%, transparent) 0%, color-mix(in srgb, var(--show) 55%, transparent) 55%, transparent 100%); }
+  .stage__col::after { bottom: 0; height: 34%; background: linear-gradient(to top, color-mix(in srgb, var(--show) 94%, transparent) 0%, color-mix(in srgb, var(--show) 70%, transparent) 55%, transparent 100%); }
+  .screen { grid-area: 1 / 1 / -1 / -1; margin: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .stage__no, .stage__heading, .stage__sentence, .ruler__row { position: relative; z-index: 2; margin-inline: var(--gutter); }
+  .stage__no { margin-top: 14px; }
+  .stage__nums { display: inline; }
+  .stage__name { display: inline; margin-left: 0.8em; color: color-mix(in srgb, var(--fg) 86%, transparent); font-weight: 600; letter-spacing: 0; }
+  .stage__heading { height: calc(var(--ts) * 1.08); margin-top: 2px; }
+  .stage__sentence { min-height: 2.8em; margin-top: 0; font-size: 15px; line-height: 1.4; color: color-mix(in srgb, var(--fg) 82%, transparent); }
+  .stage__tools { margin: 10px var(--gutter) 0; position: relative; z-index: 3; height: auto; min-height: 44px; }
+  .stage__play { min-height: 44px; padding: 0 16px; }
+  .stage__sentence { margin-bottom: max(12px, env(safe-area-inset-bottom)); padding-right: 56px; } /* the sound icon has the corner */
+  /* Only the sound icon sits on the film: in the bottom right corner, in the free zone, 44 px to touch, no word. */
+  .screen__tools { grid-area: 1 / 1 / -1 / -1; margin: 0 var(--gutter) max(10px, env(safe-area-inset-bottom)) 0; position: relative; }
+  .ctl { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; border-radius: 10px; }
+  .ctl__word { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The segmented bar sits at the top, directly under the meta line and above the heading, without names: the meta line
+     says which chapter this is. Each segment is a finger-sized target (24 px wide at the least, 44 px high) around a thin
+     track; the target reaches down over the heading, which is only text, never up over the film's button. */
+  .ruler__row { margin-top: 2px; height: 8px; display: block; }
+  .ruler { gap: 3px; height: 8px; display: flex; align-items: stretch; }
+  .ruler li, .ruler li:last-child { flex: 1 1 0; min-width: 24px; margin-left: 0; display: block; position: relative; }
+  .ruler li:last-child { margin-left: 6px; }
+  .ruler button { position: absolute; left: 0; right: 0; top: -6px; width: 100%; min-height: 44px; height: 44px; padding: 6px 0 0; justify-content: flex-start; }
+  .ruler__track { height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 24%, transparent); }
+  .ruler__label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ruler__left { display: none; }
+  /* The last state is text on its own dark panel, so the two scrims step aside: they would dim its first
+     and last lines. Its text ends above the ruler's sentence (84 px from the bottom). */
+  .stage__col::before, .stage__col::after { transition: opacity 0.6s ease; }
+  .stage.is-built .stage__col::before, .stage.is-built .stage__col::after { opacity: 0; }
+  /* The facts start right under the heading block (about 100 px from the top) and end above the caption (the bar sits between the meta line and the heading, so it starts a little lower). */
+  .screen__built { padding: 118px var(--gutter) 108px; justify-content: flex-start; }
+  .built__grid { grid-template-columns: 1fr; }
+  .built__grid > div, .built__grid > div:nth-child(odd), .built__grid > div:nth-child(even) { padding: 7px 0 8px; }
+  .built__grid dd { font-size: 15px; line-height: 1.3; }
+  .built__grid dt { font-size: 12.5px; }
+}
+.built__title { display: none; }
+@media (max-width: 900px) and (orientation: portrait) {
+  .stage { --hs: 34px; --ts: 40px; }
+  .stage__no { font-size: 13px; }
+  .slate { justify-content: flex-start; padding-top: 22%; padding-bottom: 36%; font-size: 14px; }
+}
+/* A short laptop window: the cover is set a little tighter so that it still fits the window whole. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .cover { padding-bottom: 22px; }
+  .cover__lead { font-size: 16px; line-height: 1.38; margin-top: 10px; }
+  .cover__meta { margin-top: 8px; }
+  .cover__actions { margin-top: 12px; }
+}
+
+/* A short laptop window: the chapter names may wrap to a second line, so the row is allowed for it. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .stage { --chrome: calc(var(--ts) * 1.04 + 184px); }
+  .ruler__row { min-height: 40px; }
+}
+
+/* A 640 px window: the film is smaller (the chapter row now sits above it), so the seven facts and the limit are set a size
+   down. The prefix keeps it ahead of the short-laptop rules further down. */
+@media (min-width: 901px) and (max-height: 700px) {
+  .stage .screen__built { padding: 8px clamp(16px, 3vw, 40px); }
+  .stage .built__grid > div { padding: 4px 0 5px; }
+  .stage .built__grid dt { font-size: 12px; }
+  .stage .built__grid dd { margin-top: 2px; font-size: clamp(14px, 1.2vw, 16px); line-height: 1.22; }
+}
+
+/* A short phone (390x664): the tall films keep their top 300 and bottom 330 of 1920 px free, which on this screen
+   is 96 px above and 105 px below the picture. The heading block fits the first, the caption and the ruler the second. */
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 700px) {
+  .stage { --hs: 28px; --ts: 32px; }
+  .stage__no { margin-top: 6px; font-size: 12px; }
+  .stage__heading { height: calc(var(--ts) * 1.06); margin-top: 1px; }
+  .stage__sentence { font-size: 14px; line-height: 1.32; }
+  .stage__tools { margin-top: 2px; }
+  /* "How it is built" with seven facts and the limit: tighter rows, between the heading block and the caption. */
+  .screen__built { padding: 100px var(--gutter) 86px; }
+  .built__grid > div, .built__grid > div:nth-child(odd), .built__grid > div:nth-child(even) { padding: 3px 0 4px; }
+  .built__grid dd { margin-top: 1px; font-size: 14px; line-height: 1.26; }
+  .built__grid dt { font-size: 12px; line-height: 1.3; }
+}
+
+/*
+  A phone held upright: the film is the screen, and nothing of the page lies over it. The tall film (9:16) is contained, as
+  large as the width allows (the height decides on a short phone), and everything the page adds sits in the room under it:
+  the segmented bar, then the chapter's number and name on the left and the film's controls (replay when it has ended, and
+  sound) on the right. The page's own heading and sentence are not drawn here; they stay in the document for screen readers
+  and search engines.
+*/
+@media (max-width: 900px) and (orientation: portrait) {
+  .stage {
+    --under: 74px; /* the bar and the row of number, name and controls under the film */
+    --fw: min(100vw, calc((100svh - var(--bar-h) - var(--under)) * 9 / 16)); /* the film's width */
+    --fh: calc(var(--fw) * 16 / 9);
+    --fi: max(0px, calc(var(--gutter) - (100vw - var(--fw)) / 2)); /* the words' inset, so they line up with the page */
+    --ft: 0px;
+  }
+  .stage__sticky { align-items: center; }
+  .stage__col::before, .stage__col::after { display: none; }
+  .stage__heading, .stage__sentence { display: none; }
+  .stage__col {
+    width: var(--fw); height: auto; align-self: center; align-content: start;
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto;
+    grid-template-areas: "screen screen" "ruler ruler" "no tools";
+  }
+  .screen { grid-area: screen; width: var(--fw); height: var(--fh); }
+  .ruler__row { grid-area: ruler; margin: 12px var(--fi) 0; }
+  .stage .stage__no { grid-area: no; align-self: center; margin: 8px 0 0 var(--fi); min-height: 0; max-width: none; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .screen__tools { grid-area: tools; align-self: center; justify-self: end; margin: 8px var(--fi) 0 0; gap: 6px; position: relative; isolation: isolate; }
+  .ctl { width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; justify-content: center; position: relative; }
+  .ctl::before { content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); }
+  .ctl:hover { background: none; color: var(--fg); }
+  .ctl.is-on::before { border-color: color-mix(in srgb, var(--amber) 70%, transparent); }
+  /* "How it is built" has its own small title here, since the heading is not drawn. */
+  .built__title { display: block; margin: 0 0 2px; font-weight: 750; font-stretch: 68%; font-size: 22px; line-height: 1.05; }
+  .screen__built { padding: 18px var(--gutter) 16px; }
+  .built__grid > div, .built__grid > div:nth-child(odd), .built__grid > div:nth-child(even) { padding: 4px 0 5px; }
+}
+
+/* the slides on an upright phone */
+@media (max-width: 900px) and (orientation: portrait) {
+  :root { --bar-h: 52px; --h2: 36px; }
+  .bar__opt { display: none; }
+
+  /* The portrait fills the screen behind the words: his face is large and whole, his hands too, and the giant word lies across
+     the hoodie right under them. "Hi," sits on the dark beside his head. */
+  .cover { --word: min(27vw, 120px); --name: min(22vw, 100px); flex-direction: column; align-items: stretch; justify-content: flex-end; padding: 0 var(--gutter) 28px; }
+  .cover__portrait { position: absolute; inset: 0; width: auto; height: auto; margin: 0; }
+  .cover__portrait img {
+    position: absolute; left: 50%; top: -10%; width: auto; height: 104%; max-width: none; object-fit: fill;
+    transform: translateX(-50%);
+  }
+  .cover__text { position: static; }
+  .cover__text > :not(.cover__head):not(.cover__hello), .cover__head > .cover__giant, .cover__head > .cover__display { position: relative; z-index: 2; }
+  .cover__hello { position: absolute; z-index: 2; top: calc(var(--bar-h) + 12px); left: var(--gutter); margin: 0; }
+  .cover__text { flex: none; max-width: none; }
+  .cover__hello { font-size: 17px; }
+  .cover__display, .cover__head .cover__display { font-size: 26px; max-width: none; margin-top: 8px; }
+  .cover__lead { margin-top: 7px; font-size: 15px; line-height: 1.38; max-width: none; }
+  .cover__meta { margin-top: 7px; font-size: 13px; line-height: 1.3; }
+  .cover__role { font-size: 14px; }
+  .cover__actions { margin-top: 11px; }
+  .cover__actions .key { min-height: 44px; padding: 0 18px; }
+
+  .index { padding-top: calc(var(--bar-h) + 10px); padding-bottom: 12px; justify-content: flex-start; }
+  .index__body { display: flex; flex: 1; flex-direction: column; margin-top: 8px; min-height: 0; }
+  .index__lists { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .works { display: flex; flex-direction: column; flex: 3; }
+  .works li { flex: 1; display: flex; }
+  .works .work { width: 100%; align-items: center; align-content: center; }
+  .preview { display: none; }
+  .work { grid-template-columns: min(34vw, 150px) minmax(0, 1fr) auto; column-gap: 14px; padding: 5px 0; color: var(--fg); align-items: start; }
+  .work::before { display: none; }
+  .work__poster { display: block; grid-column: 1; grid-row: 1 / span 2; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; background: #000; }
+  .work__n { display: none; }
+  .work__t { grid-column: 2; grid-row: 1; font-size: clamp(16px, 4.6vw, 22px); line-height: 1.1; }
+  .work__d { grid-column: 3; grid-row: 1; font-size: 12.5px; color: var(--fg-3); padding-top: 2px; }
+  .work__l { grid-column: 2 / 4; grid-row: 2; margin-top: 2px; font-size: 13px; line-height: 1.27; color: var(--fg-2); }
+  .index__lead { font-size: 16.5px; margin-top: 6px; line-height: 1.25; }
+
+  /* The fit, the short answers and the letter fill the screen: centred, set large. */
+  .fit, .answers, .letter { align-items: center; padding-top: calc(var(--bar-h) + 10px); padding-bottom: 24px; }
+  .contact { align-items: flex-start; padding-top: calc(var(--bar-h) + 18px); padding-bottom: 50px; }
+  .fit, .answers, .letter, .contact { --stmt: clamp(17px, min(5.4vw, 2.9svh), 26px); }
+  .fit__lists { margin-top: 16px; row-gap: 16px; }
+  .fit__lack, .fit__bring { grid-column: 1 / -1; }
+  .fit__lists h3 { padding-top: 8px; font-size: 15px; }
+  .fit__lack li { font-size: max(calc(var(--stmt) * 1.5), min(17vw, 9.6svh, 76px)); }
+  .fit { --stmt: clamp(17px, min(4.8vw, 2.5svh), 22px); padding-bottom: 14px; } /* four statements and the giants on one screen */
+  .fit__bring li { padding: 9px 0 10px; line-height: 1.22; grid-template-columns: 1.9em minmax(0, 1fr); }
+  .fit__close { margin-top: 18px; font-size: clamp(17px, 4.8vw, 22px); }
+
+  .qa { margin-top: 18px; }
+  .qa div { grid-template-columns: 1fr; row-gap: 3px; padding: clamp(10px, 1.9svh, 22px) 0; }
+  .qa dt, .qa dd { grid-column: 1 / -1; }
+  .qa dt { font-size: 15px; }
+  .qa dd { font-size: clamp(18px, 4.9vw, 24px); line-height: 1.26; }
+
+  .letter__in { display: flex; flex-direction: column; row-gap: 14px; }
+  .letter__body .letter__signature { margin-top: 14px; font-size: 26px; }
+  .letter__body p { font-size: clamp(16.5px, 4.5vw, 20px); line-height: 1.42; }
+  .letter__body p + p { margin-top: 0.6em; }
+
+  .contact h2 { font-size: min(13.4vw, 56px); } /* THIRTY MINUTES on one line */
+  .contact__in { min-height: calc(100svh - var(--bar-h) - 68px); }
+  .contact__main { justify-content: flex-start; } /* from the top: the footer line has the room under the last row */
+  .field__msg { min-height: 1.15em; font-size: 13px; }
+  .contact__line { font-size: 15px; line-height: 1.38; }
+  .form__pair { grid-template-columns: 1fr; }
+  .field { margin-top: 4px; }
+  .field input, .field textarea { font-size: 17px; padding: 4px 0 6px; min-height: 48px; }
+  .field textarea { min-height: calc(3 * 1.3em + 10px); } /* three lines */
+  /* One column, the label above the address, on the form's left edge: an address never has to break inside a word. */
+  .contact__ways { grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
+  .contact__ways a { display: block; min-height: 44px; padding: 4px 0 5px; }
+  .contact__ways small { font-size: 12px; line-height: 1.3; }
+  .contact__ways span { min-width: 0; font-size: clamp(12px, 3.6vw, 14px); overflow-wrap: normal; }
+}
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 700px) {
+  .fit, .answers, .letter, .contact { --stmt: 17px; }
+  .qa dt { font-size: 13.5px; }
+  .qa dd { font-size: 17.5px; }
+  .qa div { padding: 8px 0; row-gap: 1px; }
+  .qa { margin-top: 10px; }
+  .letter__in { row-gap: 8px; }
+  .letter__body p { font-size: 15.5px; line-height: 1.38; }
+  .letter__body p + p { margin-top: 0.5em; }
+  .letter__body .letter__signature { margin-top: 8px; font-size: 22px; }
+  .contact { padding-top: calc(var(--bar-h) + 6px); padding-bottom: 40px; }
+  .contact__in { min-height: calc(100svh - var(--bar-h) - 46px); }
+  .contact__grid { margin-top: 8px; }
+  .form__actions .key { min-height: 44px; }
+  .contact h2 { font-size: 40px; }
+  .contact__line { font-size: 13.5px; line-height: 1.3; }
+  .field { margin-top: 0; }
+  .field label { font-size: 13px; line-height: 1.3; }
+  .field input, .field textarea { font-size: 16px; min-height: 42px; padding: 3px 0 5px; }
+  .field textarea { min-height: calc(3 * 1.3em + 8px); }
+  .field__msg { min-height: 0.9em; padding-top: 0; }
+  .form__actions { margin-top: 6px; }
+  .contact__ways a { padding: 0; }
+  .cover__lead { font-size: 14.5px; }
+  .fit { padding-top: calc(var(--bar-h) + 6px); }
+  .fit__lack li { font-size: max(calc(var(--stmt) * 1.5), min(11.5vw, 6.8svh, 46px)); }
+  .fit__bring li { padding: 6px 0 7px; line-height: 1.2; grid-template-columns: 1.5em minmax(0, 1fr); }
+  .fit__close { margin-top: 8px; font-size: 15px; line-height: 1.35; }
+  .fit__lists { margin-top: 8px; row-gap: 8px; }
+  .fit__lists h3 { padding-top: 6px; font-size: 13px; }
+  .fit__lack ul { margin-top: 4px; }
+  .fit__bring ol { margin-top: 0; }
+  /* The index: five rows, each with its line, and the two lines of the heading, on 664 px: no posters. */
+  .index { padding-top: calc(var(--bar-h) + 8px); padding-bottom: 12px; }
+  .index__lead { font-size: 16px; margin-top: 6px; line-height: 1.25; }
+  .index__body { margin-top: 8px; }
+  .work { grid-template-columns: minmax(0, 1fr) auto; padding: 5px 0; }
+  .work__poster { display: none; }
+  .work__t { grid-column: 1; font-size: 17px; }
+  .work__d { grid-column: 2; }
+  .work__l { grid-column: 1 / 3; margin-top: 1px; font-size: 13px; line-height: 1.28; }
+}
+
+/* a tablet held upright: the phone's layout, set larger and centred */
+@media (min-width: 700px) and (max-width: 900px) and (orientation: portrait) and (min-height: 900px) {
+  .index, .fit, .answers, .letter, .contact { justify-content: center; align-items: center; }
+  .index { align-items: stretch; } /* a column: the list lines up with its heading */
+  :root { --h2: 56px; }
+  .index__lead { font-size: 23px; }
+  .work { grid-template-columns: 200px minmax(0, 1fr) auto; column-gap: 20px; padding: 14px 0; }
+  .work__poster { width: 200px; }
+  .work__t { font-size: 28px; }
+  .work__l { font-size: 17px; margin-top: 6px; }
+  .work__d { font-size: 15px; }
+  .fit, .answers, .letter, .contact { --stmt: 28px; }
+  .fit__lack li { font-size: max(calc(var(--stmt) * 1.5), min(14vw, 11svh, 120px)); }
+  .fit__lists h3 { font-size: 16px; }
+  .fit__close { font-size: 24px; }
+  .qa dt { font-size: 17px; }
+  .qa dd { font-size: 25px; }
+  .qa div { padding: 18px 0; }
+  .letter__body .letter__signature { font-size: 36px; }
+  .letter__body p { font-size: 22px; line-height: 1.46; }
+  .contact h2 { font-size: 96px; }
+  .contact__line { font-size: 20px; }
+  .field input, .field textarea { font-size: 20px; }
+  .contact__ways span { font-size: 17px; }
+  .contact__ways small { font-size: 14px; }
+  .built__grid dd { font-size: 18px; }
+  .built__grid dt { font-size: 15px; }
+}
+
+/* a laptop with a short window */
+@media (min-width: 901px) and (max-height: 800px) {
+  .index { padding-top: calc(var(--bar-h) + 1svh); padding-bottom: 2svh; }
+  .index__lead { margin-top: 8px; }
+  .index__body { margin-top: 2.4svh; }
+  .work { padding: 1.1svh 0 1.3svh; }
+  .work__t { font-size: clamp(24px, 2.2vw, 34px); }
+  .screen__built { padding-block: 10px; }
+  .built__grid > div { padding: 9px 0 10px; }
+  .built__grid dd { font-size: clamp(17px, 1.65vw, 26px); margin-top: 3px; line-height: 1.25; }
+}
+
+/* A short phone: the portrait is lifted a little so that the word stays under his hands. */
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 720px) {
+  .cover { --word: min(24vw, 96px); --name: min(20vw, 84px); }
+  .cover__portrait img { top: -17%; }
+}
+
+/* a phone on its side */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root { --bar-h: 44px; --h2: 26px; }
+  .bar__opt { display: none; }
+  .cover { --name: clamp(40px, 20svh, 84px); --word: clamp(44px, 24svh, 110px); padding-bottom: 10px; padding-top: calc(var(--bar-h) + 6px); }
+  .cover__hello { font-size: 14px; margin-bottom: 2px; }
+  .cover__lead { font-size: 13px; line-height: 1.32; margin-top: 4px; max-width: 34em; }
+  .cover__display { margin-top: 4px; }
+  .cover__meta { margin-top: 4px; font-size: 12px; }
+  .cover__role { font-size: 13px; }
+  .cover__actions { margin-top: 6px; }
+  .cover__actions .key { min-height: 34px; font-size: 14px; padding: 0 16px; }
+  .index { padding-top: calc(var(--bar-h) + 4px); padding-bottom: 6px; }
+  .index__lead { font-size: 15px; margin-top: 3px; }
+  .index__body { margin-top: 6px; }
+  .work { padding: 4px 0 5px; }
+  .work__t { font-size: 19px; }
+  .work__l { display: none; }
+  .stage { --hs: 24px; --ts: 28px; }
+  .stage__col {
+    grid-template-columns: minmax(120px, 1fr) auto;
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas: "no screen" "ruler screen" "heading screen" "sentence screen" "gap screen";
+    column-gap: 16px; padding-left: var(--gutter); padding-right: var(--gutter);
+  }
+  .stage__col::before, .stage__col::after { display: none; }
+  .screen { grid-area: screen; grid-row: 1 / -1; align-self: center; width: min(62vw, calc((100svh - var(--bar-h) - 12px) * 16 / 9)); aspect-ratio: 16 / 9; }
+  .stage__no, .stage__heading, .stage__sentence, .ruler__row { margin-inline: 0; }
+  /* The film's buttons have a row of their own: they never lie over the counter. */
+  .stage__tools { grid-area: gap; justify-self: start; align-self: start; flex-wrap: wrap; margin: 6px 0 0; }
+  .screen__tools { grid-area: screen; grid-row: 1 / -1; margin: 0 10px 10px 0; }
+  .stage__sentence { padding-right: 0; margin-bottom: 0; }
+  .stage__play { min-height: 44px; }
+  .stage__sentence { font-size: 13px; }
+  .ruler__row { min-height: 0; }
+  .screen__built { padding: 10px 14px; }
+  .built__grid { grid-template-columns: 1fr 1fr; }
+  .built__grid > div, .built__grid > div:nth-child(odd), .built__grid > div:nth-child(even) { padding: 4px 0 4px; }
+  .built__grid > div:nth-child(odd) { padding-right: 8px; }
+  .built__grid > div:nth-child(even) { padding-left: 8px; }
+  .built__grid dd { font-size: 11px; line-height: 1.25; }
+  .built__grid dt { font-size: 10.5px; }
+  .fit, .answers, .letter, .contact { padding-top: calc(var(--bar-h) + 6px); padding-bottom: 8px; --stmt: 14px; }
+  .contact { padding-bottom: 36px; }
+  .fit__lists { margin-top: 8px; }
+  .fit__lack li { font-size: max(calc(var(--stmt) * 1.5), min(8.4vw, 15svh, 128px)); }
+  .fit__bring li { padding: 5px 0 6px; font-size: var(--stmt); }
+  .fit__close { margin-top: 8px; font-size: 13px; }
+  .qa { margin-top: 6px; }
+  .qa div { padding: 4px 0 5px; }
+  .qa dt { font-size: 11.5px; }
+  .qa dd { font-size: 13px; }
+  .letter__salutation { font-size: 22px; }
+  .letter__body .letter__signature { margin-top: 5px; font-size: 18px; }
+  .letter__body p { font-size: 12.5px; line-height: 1.34; }
+  .letter__body p + p { margin-top: 0.4em; }
+  .contact h2 { font-size: 40px; }
+  .contact__grid { margin-top: 6px; }
+  .contact__write { grid-column: 1 / 8; grid-row: 1; }
+  .contact__ways { display: block; grid-column: 8 / 13; grid-row: 1; margin-top: 0; }
+  .contact__line { font-size: 12.5px; }
+  .field { margin-top: 3px; }
+  .field input, .field textarea { font-size: 14px; padding: 2px 0 4px; min-height: 38px; }
+  .field textarea { min-height: 38px; }
+  .field__msg { min-height: 0; padding-top: 0; font-size: 11px; }
+  .form__actions { margin-top: 6px; }
+  .form__actions .key { min-height: 38px; }
+  .contact__ways a { padding: 4px 0 5px; min-height: 40px; }
+  .contact__ways span { font-size: 13px; }
+}
+
+/* windows as narrow as 320 px: reflow without scrolling sideways */
+@media (max-width: 400px) {
+  .ruler { gap: 2px; }
+  .stage__no { max-width: calc(100% - 214px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the name gives way to the film button */
+}
+
+/* ---------- one title line, and every slide inside its window (review 4) ---------- */
+
+/* The titled slides (the index, the fit, the short answers) put their title on one line of the page, the same distance
+   under the bar on each, and centre what follows in the room that is left. */
+:root { --slide-top: calc(var(--bar-h) + clamp(10px, 3.4svh, 48px)); }
+.index, .fit, .answers, .letter, .contact { padding-top: var(--slide-top); align-items: stretch; justify-content: flex-start; }
+/* The letter: the salutation is its title, on the title line, and the text begins on that same line in its own column
+   (one shared baseline). */
+.letter__in { align-content: start; }
+/* Contact: the giant words on the title line, the form and the ways under them. */
+.contact__main { justify-content: flex-start; }
+.contact__main::before { content: ""; order: 1; flex: 1 1 0; }
+.contact__main::after { content: ""; order: 3; flex: 2 1 0; }
+.contact__grid { order: 2; }
+.contact .contact__in { min-height: 0; } /* the section is one window high; its inside takes that height */
+.fit__in, .answers__in { display: flex; flex-direction: column; }
+.fit h2, .answers h2 { margin-bottom: clamp(8px, 2.4svh, 36px); }
+.fit__lists, .qa { margin-top: 0; }
+/* The room left over is shared one part above the body to two below it: the body stays with its title. */
+.fit__in::before, .answers__in::before { content: ""; order: 1; flex: 1 1 0; }
+.fit__in::after, .answers__in::after { content: ""; order: 3; flex: 2 1 0; }
+.fit__lists, .fit__close, .qa { order: 2; }
+.index::before { content: ""; order: 1; flex: 1 1 0; }
+.index::after { content: ""; order: 3; flex: 2 1 0; }
+.index__body { order: 2; }
+.index__head { padding-bottom: clamp(8px, 2.4svh, 36px); }
+.fit__bring li::before { font-size: max(12px, 0.5em); line-height: 2; }
+@media (max-width: 900px) and (orientation: portrait) {
+  :root { --slide-top: calc(var(--bar-h) + 10px); }
+  .index__head { padding-bottom: 8px; }
+  .index::before, .index::after { display: none; } /* the list takes the whole sheet */
+  .contact__main::before, .contact__main::after { display: none; } /* the form follows its title */
+  .fit h2, .answers h2 { margin-bottom: 10px; }
+}
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 700px) {
+  :root { --slide-top: calc(var(--bar-h) + 6px); }
+  .fit h2, .answers h2 { margin-bottom: 6px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  :root { --slide-top: calc(var(--bar-h) + 6px); }
+  .fit h2, .answers h2, .index__head { margin-bottom: 0; padding-bottom: 4px; }
+}
+
+/* The index on a laptop: every measure follows the window's height, and a sixth row sets all of them a step down, so
+   that five or six works and the heading always fit one window, from 600 px of height up. */
+@media (min-width: 901px) and (min-height: 521px) {
+  .index { --ix: 1; padding-bottom: 1.6svh; }
+  .index__head { padding-bottom: clamp(6px, 1.8svh, 36px); }
+  .index__lead { margin-top: clamp(6px, 1.4svh, 14px); font-size: clamp(16px, min(1.65vw, 3svh), 24px); }
+  .work { padding: calc(1.3svh * var(--ix)) 0 calc(1.5svh * var(--ix)); }
+  .work__t { font-size: clamp(17px, min(2.3vw, 4svh * var(--ix)), 40px); }
+  .work__l { margin-top: clamp(1px, 0.5svh, 5px); font-size: clamp(12.5px, min(1.15vw, 2.05svh * min(1, var(--ix) + 0.1)), 17px); line-height: 1.34; }
+  .work__n, .work__d { font-size: clamp(13px, 2svh, 15px); }
+}
+
+@media (min-width: 901px) and (min-height: 521px) {
+  /* Chapter names: 13 px at the least, 14 px from 1440 px of width, growing with the window; a name too long wraps to two lines. */
+  .ruler__label { font-size: clamp(13px, calc(13px + (100vw - 1366px) * 0.0137), 15px); letter-spacing: 0.08em; }
+  .ruler__row { min-height: 43px; }
+  .stage { --chrome: calc(var(--ts) * 1.04 + 200px); }
+}
+/* A tablet held upright: the cover's words are set for the larger sheet, and the contact slide is centred. */
+@media (max-width: 900px) and (orientation: portrait) and (min-height: 900px) and (min-width: 700px) {
+  .cover { --word: min(22vw, 190px); --name: min(18vw, 156px); padding-bottom: 44px; }
+  .cover__hello { font-size: 22px; }
+  .cover__display, .cover__head .cover__display { margin-top: 14px; font-size: 36px; }
+  .cover__lead { margin-top: 14px; font-size: 18px; line-height: 1.42; }
+  .cover__meta { margin-top: 14px; font-size: 16px; }
+  .qa div { padding: 2.8svh 0; }
+  .cover__role { font-size: 19px; }
+  .cover__actions { margin-top: 20px; }
+  .cover__actions .key { min-height: 52px; padding: 0 26px; font-size: 18px; }
+  .fit { --stmt: clamp(19px, min(3vw, 2.1svh), 28px); }
+  .fit__lack li { font-size: min(13vw, 9svh, 120px); }
+  .fit__close { font-size: clamp(18px, min(2.9vw, 2.1svh), 24px); }
+  .contact__main::before, .contact__main::after { display: block; }
+  .contact__grid { margin-top: 28px; }
+  .field { margin-top: 14px; }
+  .field label { font-size: 16px; }
+  .contact__ways { margin-top: 28px; }
+  .contact__ways a { min-height: 52px; }
+}
+
+
+/* A short laptop window: the fit and the contact slide are set by the window's height, so that they fit it whole. */
+@media (min-width: 901px) and (min-height: 521px) and (max-height: 700px) {
+  .fit__lists h3 { padding-top: 8px; }
+  .fit__bring li { padding: 1.2svh 0 1.4svh; }
+  .fit__close { margin-top: 2.4svh; font-size: clamp(16px, 2.8svh, 26px); }
+  .contact { padding-bottom: calc(1svh + 30px); --form-gap: 2px; --field-gap: 4px; }
+  .contact__in { min-height: calc(100svh - var(--bar-h) - 3svh - 30px); }
+  .contact h2 { font-size: clamp(56px, min(11.5vw, 16svh), 190px); }
+  .contact__grid { margin-top: 2svh; }
+  .contact__line { font-size: clamp(15px, 2.6svh, 22px); }
+  .field input, .field textarea { min-height: 40px; padding: 4px 0 6px; font-size: 17px; }
+  .field textarea { min-height: calc(2.6em + 12px); } /* two lines */
+  .field__msg { min-height: 1em; font-size: 13px; padding-top: 2px; }
+  .form__actions { margin-top: 1svh; }
+  .form__actions .key { min-height: 42px; }
+  .contact__ways a { min-height: 44px; padding: 6px 0 8px; }
+  .contact__ways small { font-size: 13px; }
+}
+
+/* The narrowest and shortest phones (360 px wide, 600 to 640 px high): one more step down, nothing cut. */
+@media (max-width: 380px) and (orientation: portrait) and (max-height: 700px) {
+  .fit__lists { margin-top: 0; row-gap: 6px; }
+  .fit__bring li { padding: 5px 0 6px; font-size: 16px; }
+  .fit__close { margin-top: 6px; font-size: 14.5px; }
+  .letter { padding-top: var(--slide-top); padding-bottom: 12px; }
+  .letter__body p { font-size: 14.5px; line-height: 1.36; }
+  .letter__body p + p { margin-top: 0.45em; }
+  .letter__body .letter__signature { margin-top: 6px; font-size: 20px; }
+  .contact h2 { font-size: 36px; }
+  .contact { padding-bottom: 30px; }
+  .contact__in { min-height: calc(100svh - var(--bar-h) - 36px); }
+  .field textarea { min-height: calc(2 * 1.3em + 8px); } /* two lines */
+  .contact__ways { margin-top: 6px; }
+  .contact__ways a { min-height: 42px; }
+}
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 620px) {
+  .index { padding-bottom: 8px; }
+  .fit { --stmt: 15px; }
+  .fit__lack li { font-size: 34px; }
+  .fit__bring li { padding: 4px 0 5px; font-size: 15px; }
+  .fit__close { font-size: 13.5px; line-height: 1.3; }
+  .qa div { padding: 6px 0; }
+  .qa dd { font-size: 16.5px; }
+  .letter__in { row-gap: 6px; }
+  .letter__salutation { font-size: 30px; }
+  .letter__body p { font-size: 13.5px; line-height: 1.33; }
+  .letter__body .letter__signature { font-size: 18px; }
+  .contact h2 { font-size: 32px; }
+  .contact__grid { margin-top: 4px; }
+  .field input, .field textarea { min-height: 38px; }
+  .form__actions { margin-top: 2px; }
+  .form__actions .key { min-height: 40px; }
+  .contact__ways a { min-height: 38px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .contact__write { display: block; }
+}
+
+
+/* The cover on an upright phone or tablet: the portrait takes the room above the words and is sized by it, so that his
+   hands (they end 73% down the picture) end exactly where the giant word begins and his head starts just under the top.
+   The word lies on the hoodie and the dark ground: never on his hands, eyes or mouth, whatever the screen. */
+@media (max-width: 900px) and (orientation: portrait) {
+  .cover { height: 100svh; }
+  .cover__portrait { position: relative; inset: auto; flex: 1 1 0; min-height: 0; margin: 0 calc(-1 * var(--gutter)); container-type: size; }
+  .cover__portrait img {
+    --ph: calc((100cqh - 22px) / 0.6);
+    top: auto; bottom: calc(var(--ph) * -0.27 + 10px); height: var(--ph);
+  }
+}
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 720px) {
+  /* a short phone: the words are set tighter, so the portrait keeps its size */
+  .cover__display, .cover__head .cover__display { margin-top: 6px; font-size: 23px; }
+  .cover__lead { margin-top: 6px; font-size: 14px; line-height: 1.34; }
+  .cover__meta { margin-top: 6px; }
+  .cover__actions { margin-top: 9px; }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .cover__portrait, .cover__giant .ln > span, .cover__hello, .cover__display, .cover__rest, .preview__item.is-active { animation: none; }
+  .stage__heading, .stage__no, .stage__sentence, .screen__layer, .screen__video, .preview__item video, .work, .work::before, .bar, .ruler button, .ruler__fill, .ruler__left { transition: none; }
+}
+
+/* ---------- the page for everyone: his photo, the greeting and the form ----------
+   One screen on a laptop: the cover's portrait and giant word, "Software engineer in Vancouver" and, under it, the form
+   with LinkedIn and the CV. On a phone the portrait, the greeting and the line fill the first window and the form
+   follows it. There is no bar and no footer. */
+.hello { padding-top: clamp(28px, 6svh, 72px); }
+.hello .cover__text { max-width: min(46rem, 54vw); }
+.hello .cover__display { max-width: none; }
+.hello__write { margin-top: clamp(14px, 3.4svh, 40px); --form-gap: 0px; --field-gap: clamp(4px, 1.2svh, 12px); }
+.hello .form { margin-top: 0; }
+.hello .field:first-child, .hello .form__pair .field { margin-top: 0; }
+.hello .field textarea { min-height: calc(2.6em + 15px); }
+.hello .form__actions { margin-top: clamp(6px, 1.4svh, 16px); }
+.hello__ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; margin-top: clamp(14px, 3svh, 32px); }
+.hello__ways li { min-width: 0; }
+.hello__ways { border-top: 1px solid var(--rule); }
+.hello__ways a { display: block; min-height: 52px; padding: 11px 0 13px; border-bottom: 1px solid var(--rule); text-decoration: none; }
+.hello__ways small { display: block; font-size: 14px; color: var(--fg-3); }
+.hello__ways span:not(.vh) { display: block; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.hello__ways a:hover span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+.hello .cover__portrait { animation-duration: 0.8s; }
+.hello__write { animation: cover-in 0.55s ease-out 0.62s both; }
+.langs { position: absolute; top: 12px; right: var(--gutter); z-index: 5; display: flex; gap: 14px; font-size: 14px; }
+.langs a { color: var(--fg-2); text-decoration: none; text-transform: uppercase; min-height: 44px; display: inline-flex; align-items: center; }
+.langs a[aria-current="page"] { color: var(--fg); }
+@media (min-width: 901px) and (max-height: 760px) {
+  .hello { padding-bottom: 20px; }
+  .hello .cover__hello { font-size: 16px; }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  /* the portrait, the greeting and the line are the first window; the form follows */
+  .hello { height: auto; min-height: 0; padding: 32px var(--gutter) 40px; justify-content: flex-start; }
+  .hello .cover__portrait { flex: none; height: calc(100svh - 32px - var(--hello-words, 168px)); }
+  .hello .cover__text > .hello__head { position: relative; z-index: 2; }
+  .hello .cover__hello { position: static; margin: 0 0 4px; }
+  .hello .cover__text { max-width: none; }
+  .hello__write { margin-top: 36px; }
+  .hello .field textarea { min-height: calc(3.9em + 15px); }
+  .hello__ways { margin-top: 28px; column-gap: 20px; }
+  .hello__ways span:not(.vh) { font-size: 15px; }
+}
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 720px) {
+  .hello { --hello-words: 150px; }
+}
+@media (max-width: 900px) and (orientation: portrait) and (min-height: 900px) and (min-width: 700px) {
+  .hello { --hello-words: 240px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .hello { padding-top: 12px; }
+}
+
+/* ---------- the bar's name: who this is, whole ---------- */
+.bar__job { font-weight: 400; color: var(--fg-2); }
+@media (max-width: 899.98px) { .bar__job { display: none; } }
+@media (max-width: 380px) { .bar__name { font-size: 13px; } }
+
+/* ---------- the contact form: sent, and not sent ---------- */
+.form { transition: opacity 0.45s ease, visibility 0s linear 0s; }
+.form__wrap.is-sent .form { opacity: 0; visibility: hidden; transition: opacity 0.45s ease, visibility 0s linear 0.45s; }
+.form__done { animation: cover-in 0.6s ease 0.35s both; max-width: 22em; text-wrap: balance; }
+.form__done:focus { outline: none; }
+.form__fail { margin-top: 12px; padding: 10px 14px 11px; border: 1.5px solid var(--amber); border-radius: 6px; font-weight: 600; line-height: 1.35; animation: cover-in 0.3s ease both; }
+.form__fail a { text-decoration: underline; text-underline-offset: 0.2em; }
+@media (prefers-reduced-motion: reduce) {
+  .form, .form__wrap.is-sent .form { transition: none; }
+  .form__done, .form__fail, .hello__write { animation: none; }
+}
+
+/* ---------- the index: one list of six, equal weight ----------
+   The list starts right under the line; the preview stands beside it from the first row's top to the last row's bottom,
+   the picture filling it. */
+.index::before { display: none; }
+.index::after { flex: 1 1 0; }
+.preview { bottom: 0; aspect-ratio: auto; max-height: none; height: auto; }
+.preview__item img, .preview__item video { object-fit: cover; }
+.work__n { grid-column: 1; grid-row: 1; }
+.work__t { grid-row: 1; }
+.work__l { grid-row: 2; }
+
+/* ---------- the stage on a laptop or desktop: one layout, the heading on top ----------
+   The work's title on the slides' title line, at their size; then the chapter row with its progress (the time left at its
+   end); then the film, as wide as the content grid and as tall as the window allows, whole. No line under the title (the
+   owner, 2026-12-01): the captions stay in the document and the live region says the chapter. One rule at every size: the
+   film's width is what the height under the title allows, or the grid's width, whichever is less; its column, and the
+   title with it, are centred. */
+@media (min-width: 901px) and (min-height: 521px) {
+  .stage {
+    --ts: var(--h2); --hs: var(--ts);
+    --lead: calc(var(--slide-top) - var(--bar-h)); /* the title's top is the slides' title line */
+    --chrome: calc(var(--lead) + var(--ts) + 80px); /* the title, the gaps (22, 20), the row and 4 px of ground */
+    --col-w: calc((100svh - var(--bar-h) - var(--chrome)) * 16 / 9);
+  }
+  .stage .stage__sticky { align-items: flex-start; }
+  .stage .stage__col {
+    width: min(100%, var(--col-w)); padding: var(--lead) 0 4px; align-content: start;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, auto);
+    grid-template-areas: "heading" "ruler" "screen";
+  }
+  .stage .stage__no, .stage .stage__sentence { display: none; }
+  .stage .stage__heading {
+    grid-area: heading; display: block; height: auto; margin: 0; white-space: nowrap;
+    font-weight: 750; font-stretch: 75%; font-size: var(--ts); line-height: 1; letter-spacing: -0.012em;
+  }
+  .stage .ruler__row { margin-top: 22px; min-height: 0; }
+  .stage .screen { margin-top: 20px; min-height: 0; max-height: 100%; }
+  .screen__tools { gap: 8px; }
+}
+/* A short window: a smaller title just under the bar, so the film keeps its size. */
+@media (min-width: 901px) and (min-height: 521px) and (max-height: 700px) {
+  .stage { --ts: clamp(24px, 4.4svh, 30px); --lead: 8px; }
+  .stage .ruler__row { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .ctl { transition: none; } }
+
+/* Owner, 2026-12-01: no subtitle under the stage title. */
+.stage__sentence { display: none !important; }
+
+
+/* Public page, 2026-12-01: text and portrait side by side; the name always fits its column. */
+@media (min-width: 901px) {
+  .hello { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center; column-gap: clamp(24px, 4vw, 72px); }
+  .hello .cover__text { grid-column: 1; grid-row: 1; max-width: none; }
+  .hello .cover__portrait { grid-column: 2; grid-row: 1; position: relative; top: auto; right: auto; width: 100%; height: min(86svh, 980px); }
+  .hello .cover__portrait img { object-position: 50% 12%; }
+  .hello .cover__giant--name { font-size: clamp(64px, min(9.6vw, 20svh), 210px) !important; white-space: nowrap; }
+}
+
+/* Profile cover on phones, 2026-12-01: less text. The lead paragraph goes (the films say it); the greeting sits right above the giant word. */
+@media (max-width: 700px) {
+  .cover:not(.hello) .cover__lead { display: none; }
+  .cover:not(.hello) .cover__display { margin-top: 10px; }
+  .cover:not(.hello) .cover__meta { margin-top: 12px; }
+}
+@media (max-width: 700px) {
+  .cover:not(.hello) .cover__hello { position: static; margin: 0 0 2px; font-size: 18px; }
+}
+
+/* Stages carry the bar inside their own padding: they land at the very top. */
+.stage { scroll-margin-top: calc(-1 * var(--bar-h)); }

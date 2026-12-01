@@ -1,0 +1,7 @@
+{
+  "slug": "default",
+  "hero": {
+    "greeting": "Hi, I’m",
+    "display": "Software engineer in Vancouver"
+  }
+}

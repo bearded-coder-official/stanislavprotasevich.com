@@ -1,0 +1,39 @@
+{
+  "slug": "example",
+  "company": "Example",
+  "role": "Software Engineer",
+  "noindex": true,
+  "showPhone": true,
+  "hero": {
+    "greeting": "Hi,",
+    "ctaPrimary": "Show me",
+    "ctaPrimaryTo": "work",
+    "ctaSecondary": "CV as PDF"
+  },
+  "fit": {
+    "heading": "The fit",
+    "lackHeading": "What I haven’t done",
+    "lack": [
+      "Tool one",
+      "Tool two",
+      "Your field"
+    ],
+    "bringHeading": "What I have done",
+    "bring": [
+      "I build platforms",
+      "I lead teams",
+      "I run agents in production",
+      "I gate generated work"
+    ],
+    "close": "This page is the example a real one is made from: [[copy it to a new file]] named after the company."
+  },
+  "letter": {
+    "heading": "The letter",
+    "salutation": "Dear Example team,",
+    "paragraphs": [
+      "This is the example letter. A real profile sits beside it under its own slug, kept out of the repository.",
+      "Each paragraph is one string. [[One phrase]] in a paragraph may be stressed."
+    ],
+    "signature": "Stanislav Protasevich"
+  }
+}

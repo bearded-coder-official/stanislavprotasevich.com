@@ -1,0 +1,335 @@
+{{define "head"}}<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08080b">
+<link rel="preload" as="font" type="font/woff" href="{{asset "fonts/Archivo.woff"}}" crossorigin>
+<link rel="icon" href="{{asset "img/favicon.svg"}}" type="image/svg+xml">{{end}}
+
+{{define "slate"}}<div class="slate">
+  <p class="slate__kicker">Not delivered yet</p>
+  <p class="slate__file">media/{{.Clip}}.mp4</p>
+  <p class="slate__spec">Cut from the film at its rests: it begins on the frame the clip before it ends on. Tall cut as {{.Clip}}.v.mp4.</p>
+  {{with .Shot}}<p class="slate__shot">{{.}}</p>{{end}}
+</div>{{end}}
+
+{{define "form"}}<div class="form__wrap{{if .Sent}} is-sent{{end}}" data-form-wrap>
+<form class="form" method="post" action="/contact" data-form data-done="{{.Site.Contact.Sent}}" data-failed="{{.Site.Contact.Failed}}"{{with .Site.Person.LinkedIn}} data-linkedin="{{.}}"{{end}}{{if .Sent}} inert aria-hidden="true"{{end}}>
+  {{if and .FormError (not .FormField)}}<p class="form__error" role="alert">{{.FormError}}</p>{{end}}
+  <input type="hidden" name="p" value="{{.P.Slug}}">
+  <input type="hidden" name="l" value="{{.Lang}}">
+  <input type="hidden" name="t" value="{{.FormToken}}">
+  <p class="form__trap" aria-hidden="true"><label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+  <div class="form__pair">
+    <p class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120" value="{{.Values.Name}}" aria-describedby="f-name-msg"{{if eq .FormField "name"}} aria-invalid="true" autofocus{{end}}><span class="field__msg" id="f-name-msg" role="alert">{{if eq .FormField "name"}}{{.FormError}}{{end}}</span></p>
+    <p class="field"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="200" value="{{.Values.Email}}" aria-describedby="f-email-msg"{{if eq .FormField "email"}} aria-invalid="true" autofocus{{end}}><span class="field__msg" id="f-email-msg" role="alert">{{if eq .FormField "email"}}{{.FormError}}{{end}}</span></p>
+  </div>
+  <p class="field"><label for="f-message">A time that suits you, or a question <span>optional</span></label><textarea id="f-message" name="message" rows="3" maxlength="4000" aria-describedby="f-message-msg"{{if eq .FormField "message"}} aria-invalid="true" autofocus{{end}}>{{.Values.Message}}</textarea><span class="field__msg" id="f-message-msg" role="alert">{{if eq .FormField "message"}}{{.FormError}}{{end}}</span></p>
+  <p class="form__actions">
+    <button class="key key--solid" type="submit">{{if .Site.Contact.Send}}{{.Site.Contact.Send}}{{else}}Send message{{end}}</button>
+    <span class="form__status" data-form-status role="status" aria-live="polite"></span>
+  </p>
+</form>
+{{if .Sent}}<p class="form__done" role="status" tabindex="-1">{{unnamed .Site.Contact.Sent}}</p>{{end}}
+</div>{{end}}
+
+{{define "ways"}}{{if .Site.Person.LinkedIn}}<li><a href="{{.Site.Person.LinkedIn}}" rel="noopener"><small>LinkedIn</small><span>{{barehost .Site.Person.LinkedIn}}</span></a></li>{{end}}
+{{if and (not .Public) .P.ShowPhone .Site.Person.Phone}}<li><a href="{{tel .Site.Person.Phone}}"><small>Phone</small><span>{{.Site.Person.Phone}}</span></a></li>{{end}}
+{{if .Site.Person.Code}}<li><a href="{{.Site.Person.Code}}" rel="noopener"><small>Code</small><span>{{barehost .Site.Person.Code}}</span></a></li>{{end}}
+{{if .Site.Person.CV}}<li><a href="/cv.pdf" target="_blank" rel="noopener"><small>CV</small><span>Download the PDF</span><span class="vh"> (PDF, opens in a new tab)</span></a></li>{{end}}{{end}}
+
+<!doctype html>
+<html lang="{{.Lang}}" class="no-js">
+<head>
+{{template "head" .}}
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Description}}">
+{{if .P.NoIndex}}<meta name="robots" content="{{.Robots}}">
+<meta property="og:site_name" content="{{.Site.Person.Name}}">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Description}}">
+<meta property="og:image" content="{{.ShareImage}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{.Site.Person.Name}}, software engineer, in a dark studio">
+<meta name="twitter:card" content="summary_large_image">{{end}}
+{{if .Public}}<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="{{.Canonical}}">
+{{range .Alternates}}<link rel="alternate" hreflang="{{.Lang}}" href="{{.Href}}">
+{{end}}
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="{{.Site.Person.Name}}">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Description}}">
+<meta property="og:url" content="{{.Canonical}}">
+<meta property="og:image" content="{{.ShareImage}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{.Site.Person.Name}}, software engineer, in a dark studio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{.Title}}">
+<meta name="twitter:description" content="{{.Description}}">
+<meta name="twitter:image" content="{{.ShareImage}}">
+<meta name="twitter:image:alt" content="{{.Site.Person.Name}}, software engineer, in a dark studio">
+<script type="application/ld+json">{{.JSONLD}}</script>{{end}}
+<style>{{critical .Public}}</style>
+<link rel="preload" as="image" type="image/avif" imagesrcset="{{asset "img/portrait-480.avif"}} 480w, {{asset "img/portrait-800.avif"}} 800w, {{asset "img/portrait.avif"}} 1006w" imagesizes="(max-width: 900px) 100vw, 600px" fetchpriority="high" decoding="async">
+{{range $m := modules}}<link rel="modulepreload" href="{{asset $m}}" fetchpriority="low">
+{{end}}<script type="module" src="{{asset "js/app.js"}}" fetchpriority="low"></script>
+<link rel="stylesheet" href="{{asset "css/site.css"}}" media="print" data-css>
+<noscript><link rel="stylesheet" href="{{asset "css/site.css"}}"></noscript>
+</head>
+<body data-profile="{{.P.Slug}}"{{if .Draft}} data-draft{{end}}>
+{{if .Public}}{{/* public first screen */}}
+<a class="skip" href="#write">Skip to the form</a>
+<main id="main">
+<section class="cover hello" id="top">
+  <div class="cover__portrait"><picture>
+    <source type="image/avif" srcset="{{asset "img/portrait-480.avif"}} 480w, {{asset "img/portrait-800.avif"}} 800w, {{asset "img/portrait.avif"}} 1006w" sizes="(max-width: 900px) 100vw, 600px">
+    <source type="image/webp" srcset="{{asset "img/portrait-480.webp"}} 480w, {{asset "img/portrait-800.webp"}} 800w, {{asset "img/portrait.webp"}} 1006w" sizes="(max-width: 900px) 100vw, 600px">
+    <img src="{{asset .Site.Person.Portrait}}" srcset="{{asset "img/portrait-480.jpg"}} 480w, {{asset "img/portrait-800.jpg"}} 800w, {{asset .Site.Person.Portrait}} 1006w" sizes="(max-width: 900px) 100vw, 600px" width="1006" height="1500" alt="{{.Site.Person.Name}}, a software engineer, in a dark studio with his hands folded under his chin" fetchpriority="high" decoding="async">
+  </picture></div>
+  <div class="cover__text">
+    <div class="hello__head">
+      <p class="cover__hello">{{.P.Hero.Greeting}}</p>
+      <h1 class="cover__giant cover__giant--name"><span class="ln" data-lead="{{lead .NameFirst}}"><span>{{.NameFirst}}</span></span><span class="vh"> {{.NameLast}}</span></h1>
+      <p class="cover__display">{{mark .CoverDisplay}}</p>
+    </div>
+    <div class="hello__write" id="write">
+      <h2 class="vh">Write to me</h2>
+      {{template "form" .}}
+      <ul class="hello__ways">
+        {{template "ways" .}}
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+{{if .Languages}}<nav class="langs" aria-label="Languages">{{range .Languages}}<a href="{{.Href}}" hreflang="{{.Lang}}" lang="{{.Lang}}"{{if eq .Lang $.Lang}} aria-current="page"{{end}}>{{.Lang}}</a> {{end}}</nav>{{end}}
+{{/* public first screen ends */}}{{else}}{{/* first screen */}}
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="bar" data-bar>
+  <a class="bar__name" href="#top" aria-label="{{.Site.Person.Name}}, to the top"><span class="bar__full">{{.Site.Person.Name}}</span> <span class="bar__job">{{.Site.SEO.JobTitle}}</span></a>
+  <nav class="bar__nav" aria-label="Sections">
+    {{if .Has.work}}<div class="bar__menuwrap">
+      <button class="bar__works" type="button" data-menu-button aria-expanded="false" aria-controls="menu"><span class="bar__n" data-menu-n></span> <span class="bar__w" data-menu-w></span><svg class="bar__caret" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="bar__menubtn" type="button" data-menu-button aria-expanded="false" aria-controls="menu" aria-label="Menu"><span class="bar__n" data-menu-n></span><svg viewBox="0 0 20 14" width="20" height="14" aria-hidden="true" focusable="false"><path d="M1 1.5h18M1 7h18M1 12.5h18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <div class="menu" id="menu" data-menu hidden>
+        <nav class="menu__works" aria-label="Works">
+          <p class="menu__h" aria-hidden="true">Work</p>
+          <ol>
+            <li><a class="menu__all" href="#work" data-menu-link="work">All works</a></li>
+            {{range .Works}}<li><a href="#{{.ID}}" data-menu-link="{{.ID}}"><span class="menu__n">{{printf "%02d" .N}}</span> <span class="menu__t">{{.Nav}}</span> <span class="menu__d">{{.Runtime}}</span></a></li>
+            {{end}}
+          </ol>
+        </nav>
+        <nav class="menu__sections" aria-label="Page sections">
+          <ul>
+            {{if .Has.fit}}<li><a href="#fit" data-menu-link="fit">Fit</a></li>{{end}}
+            {{if .Has.letter}}<li><a href="#letter" data-menu-link="letter">Letter</a></li>{{end}}
+            <li><a href="#contact" data-menu-link="contact">Contact</a></li>
+            {{if .Site.Person.CV}}<li><a href="/cv.pdf" target="_blank" rel="noopener">CV<span class="vh"> (PDF, opens in a new tab)</span></a></li>{{end}}
+          </ul>
+        </nav>
+      </div>
+    </div>
+    <a class="bar__work" href="#work" data-nav="work">Work</a>{{end}}
+    {{if .Has.fit}}<a class="bar__opt" href="#fit" data-nav="fit">Fit</a>{{end}}
+    {{if .Has.letter}}<a class="bar__opt" href="#letter" data-nav="letter">Letter</a>{{end}}
+    <a class="bar__sec" href="#contact" data-nav="contact">Contact</a>
+    {{if .Site.Person.CV}}<a class="bar__sec" href="/cv.pdf" target="_blank" rel="noopener">CV<span class="vh"> (PDF, opens in a new tab)</span></a>{{end}}
+    {{range .Languages}}<a class="bar__sec" href="{{.Href}}" hreflang="{{.Lang}}" lang="{{.Lang}}"{{if eq .Lang $.Lang}} aria-current="page"{{end}}>{{.Lang}}</a>{{end}}
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="cover" id="top" data-order>
+  <div class="cover__portrait"><picture>
+    <source type="image/avif" srcset="{{asset "img/portrait-480.avif"}} 480w, {{asset "img/portrait-800.avif"}} 800w, {{asset "img/portrait.avif"}} 1006w" sizes="(max-width: 900px) 100vw, 600px">
+    <source type="image/webp" srcset="{{asset "img/portrait-480.webp"}} 480w, {{asset "img/portrait-800.webp"}} 800w, {{asset "img/portrait.webp"}} 1006w" sizes="(max-width: 900px) 100vw, 600px">
+    <img src="{{asset .Site.Person.Portrait}}" srcset="{{asset "img/portrait-480.jpg"}} 480w, {{asset "img/portrait-800.jpg"}} 800w, {{asset .Site.Person.Portrait}} 1006w" sizes="(max-width: 900px) 100vw, 600px" width="1006" height="1500" alt="{{.Site.Person.Name}}, a software engineer, in a dark studio with his hands folded under his chin" fetchpriority="high" decoding="async">
+  </picture></div>
+  <div class="cover__text">
+    {{if .Giant}}
+    <h1 class="cover__head"><span class="cover__hello">{{.P.Hero.Greeting}}</span> <span class="cover__giant"><span class="ln" data-lead="{{lead .Giant}}"><span>{{.Giant}}</span></span></span><span class="vh">.</span> <span class="cover__display">{{mark .CoverDisplay}}</span></h1>
+    {{else}}
+    <p class="cover__hello">{{.P.Hero.Greeting}}</p>
+    <h1 class="cover__giant cover__giant--name"><span class="ln" data-lead="{{lead .NameFirst}}"><span>{{.NameFirst}}</span></span><span class="vh"> {{.NameLast}}</span></h1>
+    <p class="cover__display">{{mark .CoverDisplay}}</p>
+    {{end}}
+    <div class="cover__rest">
+      <p class="cover__lead">{{mark .Site.Cover.Lead}}</p>
+      {{if .RoleLine}}<div class="cover__meta"><p class="cover__role">{{.RoleLine}}</p></div>{{end}}
+      <div class="cover__actions">
+        {{if .Works}}<div class="pick" data-pick>
+          <a class="key key--solid pick__plain" href="{{.PrimaryHref}}">{{.P.Hero.CTAPrimary}}</a>
+          <button class="key key--solid pick__btn" type="button" data-pick-button aria-expanded="false" aria-controls="pick">{{.P.Hero.CTAPrimary}}<svg class="pick__caret" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <nav class="pick__list" id="pick" aria-label="Choose a film" data-pick-list hidden>
+            <ol>
+              {{range .Works}}<li><a href="#{{.ID}}"><span class="pick__n">{{printf "%02d" .N}}</span> <span class="pick__t">{{.Nav}}</span> <span class="pick__d">{{.Runtime}}</span></a></li>
+              {{end}}
+            </ol>
+          </nav>
+        </div>{{else}}<a class="key key--solid" href="{{.PrimaryHref}}">{{.P.Hero.CTAPrimary}}</a>{{end}}
+        {{if .Site.Person.CV}}<a class="key key--quiet" href="/cv.pdf" target="_blank" rel="noopener">{{.P.Hero.CTASecondary}}<span class="vh"> (PDF, opens in a new tab)</span></a>{{end}}
+      </div>
+    </div>
+  </div>
+</section>
+{{/* first screen ends */}}
+
+{{if .Has.work}}
+<section class="index" id="work" data-order data-index>
+  <header class="index__head">
+    <h2>{{.IndexHeading}}</h2>
+    <p class="index__lead">{{mark .Site.Index.Lead}}</p>
+  </header>
+  <div class="index__body">
+    <ol class="works">
+      {{range .Works}}<li><a class="work" href="#{{.ID}}" data-work="{{.ID}}" data-cursor="Watch">
+        {{if .Poster}}<picture>{{if .PosterHalf}}<source type="image/webp" srcset="{{with .PosterSmall}}{{.}} 480w, {{end}}{{.PosterHalf}} 960w{{with .PosterWebP}}, {{.}} 1920w{{end}}" sizes="(min-width: 700px) 200px, 150px">{{end}}<img class="work__poster" src="{{.Poster}}" alt="" loading="lazy" decoding="async" width="320" height="180"></picture>{{end}}
+        <span class="work__n">{{printf "%02d" .N}}</span>
+        <span class="work__t">{{.Nav}}</span>
+        <span class="work__l">{{.IndexTitle}}</span>
+        <span class="work__d">{{.Runtime}}</span>
+      </a></li>
+      {{end}}
+    </ol>
+    <div class="preview" aria-hidden="true">
+      {{range .Works}}<div class="preview__item" data-preview="{{.ID}}">{{if .Poster}}<picture>{{if .PosterHalf}}<source type="image/webp" srcset="{{with .PosterSmall}}{{.}} 480w, {{end}}{{.PosterHalf}} 960w{{with .PosterWebP}}, {{.}} 1920w{{end}}" sizes="50vw">{{end}}<img src="{{.Poster}}" alt="" width="1920" height="1080" loading="lazy" decoding="async"></picture>{{end}}</div>
+      {{end}}
+    </div>
+  </div>
+</section>
+{{end}}
+
+{{range .Works}}{{$w := .}}
+<section class="stage" id="{{.ID}}" data-stage data-order data-nav="work"{{if .FilmJS}} data-film="{{.FilmJS}}"{{end}} aria-labelledby="{{.ID}}-title">
+  <div class="stage__run">
+    <div class="stage__sticky">
+      <div class="stage__col">
+        <a class="skip-film" href="#{{.Next}}">Skip this film</a>
+        <p class="stage__no" data-no aria-hidden="true"></p>
+        <p class="stage__heading" data-heading aria-hidden="true">{{.Title}}</p>
+        <p class="stage__sentence" data-sentence aria-hidden="true"></p>
+        <p class="vh" data-say aria-live="polite"></p>
+
+        <div class="ruler__row" data-ruler>
+          <ol class="ruler" data-cues aria-label="Chapters of {{.Title}}">
+            {{range .Items}}{{if true}}<li><button type="button" data-cue="{{.Index}}" tabindex="-1"><span class="ruler__label">{{if .IsTitle}}{{if $w.TitleLabel}}{{$w.TitleLabel}}{{else}}{{.Label}}{{end}}{{else}}{{.Label}}{{end}}</span><span class="ruler__track" aria-hidden="true"><span class="ruler__fill"></span></span></button></li>
+            {{end}}{{end}}
+          </ol>
+          <span class="ruler__left" data-left aria-hidden="true"></span>
+        </div>
+
+        <div class="screen" data-screen data-cursor="">
+          {{if .Film.OK}}<video class="screen__video" muted playsinline preload="none" aria-label="The whole film, {{.Title}}{{if .Runtime}}, {{.Runtime}}{{end}}"></video>
+          <button class="screen__hit" type="button" data-toggle hidden aria-label="Pause film"></button>{{end}}
+
+          {{range .Items}}
+          {{if .IsBuilt}}
+          <div class="screen__layer screen__built" data-layer="{{.Index}}" hidden aria-hidden="true">
+            <p class="built__title">How it is built</p>
+            <dl class="built__grid">
+              {{range $w.Facts}}<div><dt>{{.Label}}</dt><dd>{{mark .Value}}</dd></div>
+              {{end}}{{if $w.Limit}}<div class="built__limit"><dt class="built__label">Where it stops</dt><dd>{{mark $w.Limit}}</dd></div>
+              {{end}}
+            </dl>
+          </div>
+          {{else if .Slate}}
+          <div class="screen__layer" data-layer="{{.Index}}" hidden>{{template "slate" .}}</div>
+          {{end}}
+          {{end}}
+        </div>
+        {{if .Film.OK}}<div class="screen__tools"><button class="ctl ctl--replay" type="button" data-replay hidden aria-label="Replay film">Replay</button><button class="ctl" type="button" data-sound hidden>Sound on</button></div>{{end}}
+      </div>
+    </div>
+
+    {{if .Film.OK}}<noscript><div class="stage__filmplain stage__filmplain--page"><video controls preload="none" playsinline{{with .Poster}} poster="{{.}}"{{end}} aria-label="The whole film, {{.Title}}">{{with .Film.Wide}}{{if .WebM}}<source src="{{.WebM}}" type="video/webm">{{end}}{{if .MP4}}<source src="{{.MP4}}" type="video/mp4">{{end}}{{end}}</video></div></noscript>{{end}}
+    <ol class="chapters">
+      {{range .Items}}<li class="chapter"{{if .Anchor}} id="{{.Anchor}}"{{end}} data-chapter data-media="{{json .JS}}">
+        {{if .IsTitle}}<h2 id="{{$w.ID}}-title">{{.Heading}}</h2>
+        {{else if .IsBuilt}}<h3>How {{$w.Nav}} is built</h3>
+        {{else}}<h3>{{.Heading}}</h3>{{end}}
+        <p>{{mark .Caption}}</p>
+        {{with .Poster}}<noscript><img src="{{.}}" alt="" loading="lazy" width="1920" height="1080"></noscript>{{end}}
+        {{if .IsBuilt}}<ul>{{range $w.Facts}}<li>{{.Label}}: {{mark .Value}}</li>{{end}}</ul>
+        {{if $w.Limit}}<p>{{mark $w.Limit}}</p>{{end}}{{end}}
+      </li>
+      {{end}}
+    </ol>
+  </div>
+</section>
+{{end}}
+
+{{with .P.Fit}}
+<section class="fit" id="fit" data-order data-nav="fit">
+  <div class="fit__in">
+    <h2>{{.Heading}}</h2>
+    <div class="fit__lists">
+      <div class="fit__lack">
+        <h3>{{.LackHeading}}</h3>
+        <ul>{{range .Lack}}<li data-lead="{{lead .}}">{{mark .}}</li>{{end}}</ul>
+      </div>
+      <div class="fit__bring">
+        <h3>{{.BringHeading}}</h3>
+        <ol>{{range .Bring}}<li><span>{{mark .}}</span></li>{{end}}</ol>
+      </div>
+    </div>
+    <p class="fit__close">{{mark .Close}}</p>
+  </div>
+</section>
+{{end}}
+
+<section class="answers" id="answers" data-order data-nav="answers">
+  <div class="answers__in">
+    <h2>{{.Site.Answers.Heading}}</h2>
+    <dl class="qa">
+      {{range .Answers}}<div><dt>{{.Q}}</dt><dd>{{mark .A}}</dd></div>
+      {{end}}
+    </dl>
+  </div>
+</section>
+
+{{with .P.Letter}}
+<section class="letter" id="letter" data-order data-nav="letter">
+  <div class="letter__in">
+    <div class="letter__side">
+      <h2 class="vh">{{.Heading}}</h2>
+      <p class="letter__salutation">{{.Salutation}}</p>
+    </div>
+    <div class="letter__body">
+      {{range .Paragraphs}}<p>{{mark .}}</p>
+      {{end}}<p class="letter__signature">{{.Signature}}</p>
+    </div>
+  </div>
+</section>
+{{end}}
+
+<section class="contact" id="contact" data-order data-nav="contact">
+  <div class="contact__in">
+    <div class="contact__main">
+    <h2 data-lead="{{lead .Site.Contact.Heading}}">{{.Site.Contact.Heading}}</h2>
+    <div class="contact__grid">
+      <div class="contact__write">
+        <p class="contact__line">{{if .P.ContactLine}}{{mark .P.ContactLine}}{{else}}{{mark .Site.Contact.Line}}{{end}}</p>
+        {{template "form" .}}
+      </div>
+      <ul class="contact__ways">
+        {{template "ways" .}}
+      </ul>
+    </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+
+{{end}}
+{{if .Draft}}<p class="draft">Draft. {{if .Missing}}{{.Missing}} to record. <a href="/_shots">Open the shot list</a>{{else}}All media is in place.{{end}}</p>{{end}}
+
+</body>
+</html>

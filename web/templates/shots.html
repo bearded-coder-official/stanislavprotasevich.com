@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{template "head" .}}
+<link rel="stylesheet" href="{{asset "css/site.css"}}">
+<title>Shot list</title>
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body class="plain">
+<main class="shots">
+  <p><a href="/">Back to the page</a></p>
+  <h1>Shot list</h1>
+  <p class="lede">Every clip the page plays, what it should show, and whether the file is in place. Drop a file into <code>media/</code> under the name shown and refresh: the slate turns into the clip.</p>
+  <ul class="shots__spec">
+    <li><strong>One take, cut at its rests.</strong> <code>film.mp4</code> is the whole take with its music. <code>title.mp4</code> runs from its first frame to the first rest, and each chapter’s clip from the rest before it to its own, so each begins on the exact frame the one before it ends on.</li>
+    <li><strong>Two cuts of each.</strong> Wide, 1920 × 1080, as <code>name.mp4</code>. Tall, 1080 × 1920, as <code>name.v.mp4</code>, for phones held upright; keep the top 300 and the bottom 330 of 1920 pixels free.</li>
+    <li><strong>Posters.</strong> <code>name.jpg</code> and <code>name.v.jpg</code>: each clip’s rest frame.</li>
+    <li><strong>Timing.</strong> <code>chapters.json</code> beside the film: <code>[{ "id", "at", "seconds" }]</code>, seconds in the film. A clip plays once and rests on its last frame; nothing loops.</li>
+    <li><strong>Encoding.</strong> H.264, yuv420p, faststart; chapters without sound.</li>
+  </ul>
+
+  {{range .Works}}
+  <section class="shots__project">
+    <h2>{{.N}}. {{.Nav}}</h2>
+    <table>
+      <thead><tr><th scope="col">Clip</th><th scope="col">Files</th><th scope="col">What to record</th><th scope="col">State</th></tr></thead>
+      <tbody>
+        {{range .Items}}<tr>
+          <th scope="row">{{if .IsTitle}}Title{{else if .IsBuilt}}How it is built{{else}}{{.Number}}. {{.Label}}{{end}}</th>
+          <td>
+            {{if .IsBuilt}}None. Drawn from content/site.json.{{else}}<code>media/{{.Clip}}.mp4</code><br><code>media/{{.Clip}}.v.mp4</code>{{end}}
+          </td>
+          <td>{{.Shot}}</td>
+          <td class="shots__state shots__state--{{if .Slate}}wait{{else}}ok{{end}}">{{if .Slate}}Waiting{{else}}In place{{end}}</td>
+        </tr>
+        {{end}}
+        <tr>
+          <th scope="row">Film<br><span class="shots__kind">the whole work, with its music</span></th>
+          <td><code>media/{{.Film.Base}}.mp4</code><br><code>media/{{.Film.Base}}.v.mp4</code></td>
+          <td>The whole film, wide and tall, with music. H.264, AAC, faststart.</td>
+          <td class="shots__state shots__state--{{if .Film.OK}}ok{{else}}wait{{end}}">{{if .Film.OK}}In place{{else}}Waiting{{end}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  {{end}}
+</main>
+</body>
+</html>
