@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"net/http"
 	"net/url"
 	"os"
@@ -241,7 +242,7 @@ func (s *Server) contact(w http.ResponseWriter, r *http.Request) {
 	s.opt.Log.Info("contact: message", "profile", slug)
 
 	if s.opt.Notify != nil {
-		text := fmt.Sprintf("Portfolio message (%s)\n%s <%s>\n\n%s", slug, msg.Name, msg.Email, msg.Text)
+		text := formatMessage(msg.Name, msg.Email, msg.Text, slug, now)
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 			defer cancel()
@@ -306,7 +307,7 @@ func (t *Telegram) Notify(ctx context.Context, text string) error {
 	if r := []rune(text); len(r) > 3900 { // Telegram's limit is 4096 characters
 		text = string(r[:3900]) + "…"
 	}
-	form := url.Values{"chat_id": {t.ChatID}, "text": {text}, "disable_web_page_preview": {"true"}}
+	form := url.Values{"chat_id": {t.ChatID}, "text": {text}, "parse_mode": {"HTML"}, "disable_web_page_preview": {"true"}}
 	if t.Topic != "" {
 		form.Set("message_thread_id", t.Topic)
 	}
@@ -333,4 +334,29 @@ func (t *Telegram) Notify(ctx context.Context, text string) error {
 		return fmt.Errorf("telegram: status %d", res.StatusCode)
 	}
 	return nil
+}
+
+// formatMessage writes a contact-form message as a Telegram HTML card: who wrote and from which page in bold, tags to
+// search by, the message itself as a quote, then how to answer and when it came. Every value is escaped.
+func formatMessage(name, email, text, slug string, at time.Time) string {
+	esc := html.EscapeString
+	page, tag := "the home page", "home"
+	if slug != "" && slug != "default" {
+		page = "the " + esc(strings.ToUpper(slug[:1])+slug[1:]) + " page"
+		tag = hashtag(slug)
+	}
+	when := at.UTC().Format("Mon 2 Jan, 15:04") + " UTC"
+	if loc, err := time.LoadLocation(alertZone); err == nil {
+		when = at.In(loc).Format("Mon 2 Jan, 15:04") + " in Vancouver"
+	}
+	if r := []rune(text); len(r) > 3400 {
+		text = string(r[:3400]) + "…"
+	}
+	var b strings.Builder
+	b.WriteString("✉️ <b>" + esc(name) + " wrote from " + page + "</b>\n")
+	b.WriteString("#message #" + tag + "\n\n")
+	b.WriteString("<blockquote>" + esc(strings.TrimSpace(text)) + "</blockquote>\n\n")
+	b.WriteString("📧 <a href=\"mailto:" + esc(email) + "\">" + esc(email) + "</a>\n")
+	b.WriteString("🕒 " + when)
+	return b.String()
 }

@@ -579,7 +579,7 @@ func TestContactSavesAndAnnouncesAMessage(t *testing.T) {
 	}
 	ts.notify.mu.Lock()
 	defer ts.notify.mu.Unlock()
-	mustContain(t, "notification", ts.notify.got[0], "Dana Reader", "dana@studio.example", "Thursday at ten?", "(acme)")
+	mustContain(t, "notification", ts.notify.got[0], "Dana Reader", "dana@studio.example", "Thursday at ten?", "wrote from the Acme page</b>", "#message #acme", "<blockquote>", "mailto:dana@studio.example")
 }
 
 func TestContactWithoutScriptRedirectsBackToTheForm(t *testing.T) {
