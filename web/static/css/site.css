@@ -1456,3 +1456,13 @@ html.has-cursor input:not([type="range"]):not([type="hidden"]), html.has-cursor 
 
 /* Touch screens: the browser keeps its own place (app.js does not re-anchor there). */
 @media (pointer: coarse) { html { overflow-anchor: auto; } }
+
+/* Cloudflare's check: takes no room until it asks for a tap. */
+.form__check:not(:empty) { margin-top: 10px; }
+.form__check:has(iframe[style*="display: none"]), .form__check:has(> div:empty) { margin-top: 0; }
+
+/* Public page, laptop: the failure stands beside the button, so nothing moves under the pointer when it appears. */
+@media (min-width: 901px) {
+  .hello .form { position: relative; }
+  .hello .form__fail { position: absolute; left: 176px; right: 0; bottom: 24px; margin: 0; padding: 0; border: 0; background: none; transform: translateY(50%); font-size: 16px; line-height: 1.35; }
+}

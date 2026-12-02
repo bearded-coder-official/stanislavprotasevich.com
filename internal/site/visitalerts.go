@@ -2,6 +2,8 @@ package site
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -59,6 +61,7 @@ type pageVisit struct {
 	Referrer, UA, Lang string
 	Count              int       // this address's visits in this run, this one included
 	First              time.Time // the first of them
+	Earlier            int       // for a contact message: the address's visits before it
 }
 
 // VisitAlertsFromEnv configures the alerts from TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
@@ -320,27 +323,56 @@ func looksLikeNetwork(org string) bool {
 
 // ---- the message ----
 
+// alertEsc escapes a value for Telegram's HTML and keeps it short.
+func alertEsc(s string) string {
+	if r := []rune(s); len(r) > 200 {
+		s = string(r[:200]) + "…"
+	}
+	return html.EscapeString(s)
+}
+
+// visitorTag is the same tag for every visit and message from one address (an IPv6 household, its /64), so a tap on it
+// in Telegram lists them all.
+func visitorTag(ip string) string {
+	key := ip
+	if a, err := netip.ParseAddr(ip); err == nil {
+		a = a.Unmap().WithZone("")
+		key = a.String()
+		if a.Is6() {
+			if p, err := a.Prefix(64); err == nil {
+				key = p.String()
+			}
+		}
+	}
+	sum := sha256.Sum256([]byte(key))
+	return "#v_" + hex.EncodeToString(sum[:4])
+}
+
+// Sender is who is posting the contact form, as a visit alert would describe them. An address that opened a company
+// page since the server started brings the number and the time of those visits.
+func (a *VisitAlerts) Sender(r *http.Request, path string, trustProxy bool, now time.Time) (pageVisit, geoInfo, *time.Location) {
+	ip := clientIP(r, trustProxy)
+	v := pageVisit{Time: now, Path: path, IP: ip, UA: r.UserAgent(), Lang: r.Header.Get("Accept-Language")}
+	if a == nil {
+		loc, err := time.LoadLocation(alertZone)
+		if err != nil {
+			loc = time.UTC
+		}
+		return v, geoInfo{}, loc
+	}
+	a.mu.Lock()
+	c := a.visits[ip]
+	a.mu.Unlock()
+	v.Earlier, v.First = c.n, c.first
+	return v, a.geo(ip), a.loc
+}
+
 // formatVisit writes the alert as a Telegram HTML card: who and which page in bold, then
 // where and when, the network, the device, a note for a returning address, and the raw
 // details folded away. Every value is escaped; a part is left out when it is unknown.
 func formatVisit(v pageVisit, g geoInfo, loc *time.Location) string {
-	esc := func(s string) string {
-		if r := []rune(s); len(r) > 200 {
-			s = string(r[:200]) + "…"
-		}
-		return html.EscapeString(s)
-	}
+	esc := alertEsc
 	var lines []string
-	add := func(icon string, parts ...string) {
-		if p := nonEmpty(parts...); len(p) > 0 {
-			lines = append(lines, icon+" "+strings.Join(p, " · "))
-		}
-	}
-	gap := func() {
-		if len(lines) > 0 && lines[len(lines)-1] != "" {
-			lines = append(lines, "")
-		}
-	}
 
 	// Who, and which page: "Someone on the Eyeline page", with the page as a tag to search by.
 	page, tag := "the home page", "home"
@@ -366,8 +398,26 @@ func formatVisit(v pageVisit, g geoInfo, loc *time.Location) string {
 	if v.Count > 1 {
 		tags = append(tags, "#returning")
 	}
-	lines = append(lines, strings.Join(tags, " "))
-	gap()
+	tags = append(tags, visitorTag(v.IP))
+	lines = append(lines, strings.Join(tags, " "), "")
+	return strings.Join(lines, "\n") + "\n" + formatVisitor(v, g, loc)
+}
+
+// formatVisitor is the part a visit and a contact message share, so the two can be matched: where the person is, the
+// times, the network, the device, earlier visits, and the raw details folded away.
+func formatVisitor(v pageVisit, g geoInfo, loc *time.Location) string {
+	esc := alertEsc
+	var lines []string
+	add := func(icon string, parts ...string) {
+		if p := nonEmpty(parts...); len(p) > 0 {
+			lines = append(lines, icon+" "+strings.Join(p, " · "))
+		}
+	}
+	gap := func() {
+		if len(lines) > 0 && lines[len(lines)-1] != "" {
+			lines = append(lines, "")
+		}
+	}
 
 	// Where they are and what time it is there and here.
 	here := v.Time.In(loc)
@@ -423,6 +473,14 @@ func formatVisit(v pageVisit, g geoInfo, loc *time.Location) string {
 		}
 		gap()
 		add("🔁", n)
+	}
+	if v.Earlier > 0 { // a message from an address that has opened a company page
+		n := "opened a company page before"
+		if v.Earlier > 1 {
+			n = "opened a company page " + strconv.Itoa(v.Earlier) + " times before"
+		}
+		gap()
+		add("🔁", n+", first on "+v.First.In(loc).Format("Mon 2 Jan, 15:04"))
 	}
 	gap()
 

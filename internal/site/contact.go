@@ -27,10 +27,11 @@ import (
 // The contact form is the last thing on the page. A message is appended to
 // data/messages.jsonl and, if a Notifier is configured, announced at once.
 //
-// There is no CAPTCHA. Three quiet checks stop the bulk of automated posts:
-// a field people never see (bots fill it), a signed timestamp (a form sent
-// within three seconds of being served, or a day later, is not a person), and
-// a limit per address.
+// Three quiet checks stop careless automated posts: a field people never see
+// (bots fill it), a signed timestamp (a form sent within three seconds of being
+// served, or a day later, is not a person), and a limit per address. A script
+// that waits four seconds passes all three, so Cloudflare Turnstile (when its
+// keys are set) asks for proof of a real browser.
 
 // Notifier is told about each message as it arrives.
 type Notifier interface {
@@ -65,6 +66,7 @@ var formErrors = map[string]string{
 	"stale": "This form sat open too long. Reload the page and send again.",
 	"fast":  "That was sent too quickly to be read. Wait a moment and send again.",
 	"limit": "Several messages came from this connection in the last hour. Write on LinkedIn instead.",
+	"human": "I couldn’t check that a person sent this. Reload the page and try again, or write on LinkedIn.",
 	"save":  "The message could not be saved. Write on LinkedIn instead.",
 }
 
@@ -234,6 +236,19 @@ func (s *Server) contact(w http.ResponseWriter, r *http.Request) {
 		s.formReply(w, r, lang, slug, "limit")
 		return
 	}
+	unchecked := false
+	if s.opt.Turnstile != nil {
+		ok, err := s.opt.Turnstile.Verify(r.Context(), r.PostForm.Get("cf-turnstile-response"), clientIP(r, s.opt.TrustProxy))
+		switch {
+		case err != nil: // Cloudflare could not be asked: a real message matters more than one spam
+			s.opt.Log.Warn("contact: not checked", "err", err)
+			unchecked = true
+		case !ok:
+			s.opt.Log.Info("contact: refused, not a person")
+			s.formReply(w, r, lang, slug, "human")
+			return
+		}
+	}
 	if err := s.mail.save(msg); err != nil {
 		s.opt.Log.Error("contact: save", "err", err)
 		s.formReply(w, r, lang, slug, "save")
@@ -242,7 +257,13 @@ func (s *Server) contact(w http.ResponseWriter, r *http.Request) {
 	s.opt.Log.Info("contact: message", "profile", slug)
 
 	if s.opt.Notify != nil {
-		text := formatMessage(msg.Name, msg.Email, msg.Text, slug, now)
+		path, company := "/", ""
+		if slug != content.DefaultSlug {
+			path, company = "/for/"+slug, firstOf(lib.Profile(slug).Company, slug)
+		}
+		v, g, loc := s.opt.Alerts.Sender(r, path, s.opt.TrustProxy, now)
+		v.Company = company
+		text := formatMessage(msg, v, g, loc, unchecked)
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 			defer cancel()
@@ -337,26 +358,42 @@ func (t *Telegram) Notify(ctx context.Context, text string) error {
 }
 
 // formatMessage writes a contact-form message as a Telegram HTML card: who wrote and from which page in bold, tags to
-// search by, the message itself as a quote, then how to answer and when it came. Every value is escaped.
-func formatMessage(name, email, text, slug string, at time.Time) string {
-	esc := html.EscapeString
+// search by (the sender's own tag is the one their visits carry), the message as a quote, how to answer, and the same
+// details a visit has. Every value is escaped.
+func formatMessage(m message, v pageVisit, g geoInfo, loc *time.Location, unchecked bool) string {
+	esc := alertEsc
 	page, tag := "the home page", "home"
-	if slug != "" && slug != "default" {
-		page = "the " + esc(strings.ToUpper(slug[:1])+slug[1:]) + " page"
-		tag = hashtag(slug)
+	if v.Path != "/" {
+		slug := strings.TrimPrefix(v.Path, "/for/")
+		page, tag = "the "+esc(firstOf(v.Company, slug))+" page", hashtag(slug)
 	}
-	when := at.UTC().Format("Mon 2 Jan, 15:04") + " UTC"
-	if loc, err := time.LoadLocation(alertZone); err == nil {
-		when = at.In(loc).Format("Mon 2 Jan, 15:04") + " in Vancouver"
+	tags := []string{"#message", "#" + tag}
+	if who := g.company(); who != "" {
+		tags = append(tags, "#"+hashtag(who))
 	}
-	if r := []rune(text); len(r) > 3400 {
-		text = string(r[:3400]) + "…"
+	tags = append(tags, visitorTag(v.IP))
+	if unchecked {
+		tags = append(tags, "#unchecked")
 	}
-	var b strings.Builder
-	b.WriteString("✉️ <b>" + esc(name) + " wrote from " + page + "</b>\n")
-	b.WriteString("#message #" + tag + "\n\n")
-	b.WriteString("<blockquote>" + esc(strings.TrimSpace(text)) + "</blockquote>\n\n")
-	b.WriteString("📧 <a href=\"mailto:" + esc(email) + "\">" + esc(email) + "</a>\n")
-	b.WriteString("🕒 " + when)
-	return b.String()
+	card := func(text string) string {
+		var b strings.Builder
+		b.WriteString("✉️ <b>" + esc(m.Name) + " wrote from " + page + "</b>\n" + strings.Join(tags, " ") + "\n\n")
+		if text != "" {
+			b.WriteString("<blockquote>" + html.EscapeString(text) + "</blockquote>\n\n")
+		}
+		b.WriteString("📧 <a href=\"mailto:" + esc(m.Email) + "\">" + esc(m.Email) + "</a>\n\n")
+		b.WriteString(formatVisitor(v, g, loc))
+		return b.String()
+	}
+	// The card must never be cut in the middle of a tag: a long message is shortened instead (the whole is in messages.jsonl).
+	text := strings.TrimSpace(m.Text)
+	out := card(text)
+	for r := []rune(text); len([]rune(out)) > maxCard && len(r) > 0; {
+		r = r[:len(r)*9/10]
+		out = card(string(r) + "…")
+	}
+	return out
 }
+
+// maxCard keeps a card under Telegram's 4096 characters.
+const maxCard = 3900

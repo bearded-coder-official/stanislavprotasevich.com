@@ -13,7 +13,7 @@
 </div>{{end}}
 
 {{define "form"}}<div class="form__wrap{{if .Sent}} is-sent{{end}}" data-form-wrap>
-<form class="form" method="post" action="/contact" data-form data-done="{{.Site.Contact.Sent}}" data-failed="{{.Site.Contact.Failed}}"{{with .Site.Person.LinkedIn}} data-linkedin="{{.}}"{{end}}{{if .Sent}} inert aria-hidden="true"{{end}}>
+<form class="form" method="post" action="/contact" data-form data-done="{{.Site.Contact.Sent}}" data-failed="{{.Site.Contact.Failed}}"{{with .Site.Person.LinkedIn}} data-linkedin="{{.}}"{{end}}{{with .TurnstileKey}} data-turnstile="{{.}}"{{end}}{{if .Sent}} inert aria-hidden="true"{{end}}>
   {{if and .FormError (not .FormField)}}<p class="form__error" role="alert">{{.FormError}}</p>{{end}}
   <input type="hidden" name="p" value="{{.P.Slug}}">
   <input type="hidden" name="l" value="{{.Lang}}">
@@ -24,6 +24,7 @@
     <p class="field"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="200" value="{{.Values.Email}}" aria-describedby="f-email-msg"{{if eq .FormField "email"}} aria-invalid="true" autofocus{{end}}><span class="field__msg" id="f-email-msg" role="alert">{{if eq .FormField "email"}}{{.FormError}}{{end}}</span></p>
   </div>
   <p class="field"><label for="f-message">A time that suits you, or a question <span>optional</span></label><textarea id="f-message" name="message" rows="3" maxlength="4000" aria-describedby="f-message-msg"{{if eq .FormField "message"}} aria-invalid="true" autofocus{{end}}>{{.Values.Message}}</textarea><span class="field__msg" id="f-message-msg" role="alert">{{if eq .FormField "message"}}{{.FormError}}{{end}}</span></p>
+  {{if .TurnstileKey}}<div class="form__check" data-check></div>{{end}}
   <p class="form__actions">
     <button class="key key--solid" type="submit">{{if .Site.Contact.Send}}{{.Site.Contact.Send}}{{else}}Send message{{end}}</button>
     <span class="form__status" data-form-status role="status" aria-live="polite"></span>

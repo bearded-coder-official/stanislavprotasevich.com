@@ -44,7 +44,7 @@ var (
 			TimeZone: "America/Los_Angeles", Lat: 37.2266, Lon: -121.9746, HasLoc: true, Radius: 10, Metro: 807,
 			ASN: 7922, ASOrg: "COMCAST-7922", ISP: "Comcast Business", Org: "Netflix"},
 		`🏢 <b>Netflix on the Eyeline page</b>
-#eyeline #netflix
+#eyeline #netflix #v_358324d9
 
 📍 Los Gatos, California, United States 🇺🇸
 🕒 15:05 there and in Vancouver
@@ -72,7 +72,7 @@ var (
 			TimeZone: "Europe/London", Lat: 51.5164, Lon: -0.093, HasLoc: true, Radius: 20,
 			ASN: 2856, ASOrg: "British Telecommunications PLC", ISP: "BT", Org: "BT"},
 		`👀 <b>Someone on the Eyeline page</b>
-#eyeline #returning
+#eyeline #returning #v_3a6f8bb9
 
 📍 London, England, United Kingdom 🇬🇧
 🕒 23:05 there, 15:05 in Vancouver
@@ -100,7 +100,7 @@ var (
 			TimeZone: "America/Vancouver", Lat: 49.2643, Lon: -123.0961, HasLoc: true, Radius: 5,
 			ASN: 6327, ASOrg: "SHAW", ISP: "Shaw Communications", Org: "Shaw Communications"},
 		`👀 <b>Someone on the home page</b>
-#home #returning
+#home #returning #v_0c0e6262
 
 📍 Vancouver, British Columbia, Canada 🇨🇦
 🕒 15:05 there and in Vancouver
@@ -163,7 +163,7 @@ func TestFormatVisitEscapes(t *testing.T) {
 
 func TestFormatVisitLeavesOutWhatIsUnknown(t *testing.T) {
 	got := formatVisit(pageVisit{Time: time.Unix(0, 0), Path: "/", IP: "2001:db8::1", UA: safariPhone}, geoInfo{}, time.UTC)
-	want := "👀 <b>Someone on the home page</b>\n#home\n\n🕒 00:00 in UTC\n\n💻 Safari on iOS, phone\n" +
+	want := "👀 <b>Someone on the home page</b>\n#home #v_b22e9121\n\n🕒 00:00 in UTC\n\n💻 Safari on iOS, phone\n" +
 		"<blockquote expandable><i>IP</i> <code>2001:db8::1</code>\n<i>Page</i> <code>/</code> · Thu 1 Jan, 00:00</blockquote>"
 	if got != want {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
@@ -397,5 +397,35 @@ func TestAlertGoesToItsTopic(t *testing.T) {
 	}
 	if f := <-got; f.Get("message_thread_id") != "7" || f.Get("chat_id") != "-100042" {
 		t.Errorf("with a topic: %v", f)
+	}
+}
+
+func TestVisitorTagGroupsAnAddress(t *testing.T) {
+	if visitorTag("81.2.69.142") != visitorTag("::ffff:81.2.69.142") || visitorTag("81.2.69.142") == visitorTag("81.2.69.143") {
+		t.Error("one IPv4 address, one tag")
+	}
+	if visitorTag("2001:db8:1:2::1") != visitorTag("2001:db8:1:2:ffff::9") || visitorTag("2001:db8:1:2::1") == visitorTag("2001:db8:1:3::1") {
+		t.Error("one IPv6 /64, one tag")
+	}
+}
+
+func TestMessageCarriesTheSendersDetails(t *testing.T) {
+	a := testAlerts(t, "", "")
+	now := time.Date(2026, 12, 1, 18, 0, 0, 0, time.UTC)
+	a.now = func() time.Time { return now }
+	a.Visit(visitReq("GET", "/for/acme", chromeMac, "81.2.69.142:5000"), "Acme", false)
+	post := visitReq("POST", "/contact", chromeMac, "81.2.69.142:5000")
+	v, g, loc := a.Sender(post, "/for/acme", false, now.Add(time.Hour))
+	v.Company = "Acme"
+	got := formatMessage(message{Name: "Dana <b>", Email: "dana@studio.example", Text: "Thursday & ten?"}, v, g, loc, true)
+	for _, want := range []string{"✉️ <b>Dana &lt;b&gt; wrote from the Acme page</b>", "#message #acme", visitorTag("81.2.69.142"), "#unchecked",
+		"<blockquote>Thursday &amp; ten?</blockquote>", "Chrome on macOS", "<code>81.2.69.142</code>", "opened a company page before"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in:\n%s", want, got)
+		}
+	}
+	long := formatMessage(message{Name: "D", Email: "d@e.example", Text: strings.Repeat("<&>", 1333)}, v, g, loc, false)
+	if n := len([]rune(long)); n > maxCard || !strings.HasSuffix(long, "</blockquote>") || strings.Count(long, "<blockquote") != 2 {
+		t.Errorf("a long message must be shortened, not cut: %d characters", n)
 	}
 }

@@ -5,6 +5,81 @@
 const FIELDS = { name: 'name', email: 'email', long: 'message' };
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
 
+// Cloudflare Turnstile: proof that a real browser is sending. Its script is fetched only once somebody starts using the
+// form, and almost nobody sees anything: a box appears only when Cloudflare wants a tap.
+function createCheck(form, onTap) {
+  const key = form.dataset.turnstile;
+  const box = form.querySelector('[data-check]');
+  if (!key || !box) return null;
+  let ready = null;
+  let id = null;
+  let token = '';
+  let failed = false;
+  let waiting = [];
+  const settle = () => {
+    for (const w of waiting) w(token);
+    waiting = [];
+  };
+  const load = () =>
+    (ready ||= new Promise((resolve) => {
+      window.onTurnstile = () => resolve(true);
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile';
+      s.async = true;
+      s.onerror = () => resolve(false);
+      document.head.append(s);
+    }).then((ok) => {
+      if (!ok) {
+        failed = true;
+        ready = null; // the next try fetches it again
+        settle();
+        return;
+      }
+      failed = false;
+      id = window.turnstile.render(box, {
+        sitekey: key,
+        theme: 'dark',
+        appearance: 'interaction-only',
+        'response-field': false,
+        callback: (t) => {
+          token = t;
+          settle();
+        },
+        'expired-callback': () => (token = ''),
+        'error-callback': () => {
+          failed = true;
+          settle();
+          return true;
+        },
+        'before-interactive-callback': () => {
+          tap = true;
+          onTap();
+        },
+      });
+    }));
+  let tap = false;
+  form.addEventListener('focusin', load, { once: true });
+  form.addEventListener('pointerdown', load, { once: true });
+  return {
+    /** The token, or '' when there is none to be had (the script is blocked, or nothing came in time). */
+    async token() {
+      await load();
+      if (token || failed) return token;
+      return new Promise((resolve) => {
+        waiting.push(resolve);
+        const giveUp = () => (tap && !token ? setTimeout(() => resolve(token), 60000) : resolve(token));
+        setTimeout(giveUp, 15000);
+      });
+    },
+    /** A token works once: after a refusal the next send needs a new one. */
+    again() {
+      token = '';
+      failed = false;
+      if (id !== null) window.turnstile.reset(id);
+    },
+  };
+}
+
 export function initForm(send) {
   const form = document.querySelector('[data-form]');
   if (!form) return;
@@ -55,6 +130,8 @@ export function initForm(send) {
     return first;
   }
 
+  const human = createCheck(form, () => (status.textContent = 'One tap to show you are a person'));
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const bad = check();
@@ -70,13 +147,16 @@ export function initForm(send) {
     let res;
     let data = {};
     try {
+      const body = new URLSearchParams(new FormData(form));
+      if (human) body.set('cf-turnstile-response', await human.token());
       res = await fetch(form.action, {
         method: 'POST',
-        body: new URLSearchParams(new FormData(form)),
+        body,
         headers: { Accept: 'application/json' },
       });
       data = await res.json().catch(() => ({}));
     } catch {
+      human?.again();
       fail();
       return;
     }
@@ -102,6 +182,7 @@ export function initForm(send) {
     }
 
     button.disabled = false;
+    human?.again();
     const name = FIELDS[data.code];
     if (name && field(name)) {
       status.textContent = '';

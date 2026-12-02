@@ -36,6 +36,7 @@ type Options struct {
 	Email      string       // SITE_EMAIL: never shown on a page; empty is fine
 	Phone      string       // SITE_PHONE: the phone row of the pages written for one reader; without it the row is left out
 	Notify     Notifier     // told about each contact message; may be nil
+	Turnstile  *Turnstile   // checks that a person sent the contact form; may be nil
 	Alerts     *VisitAlerts // told about each page a person opens; may be nil
 	Log        *slog.Logger
 }
@@ -217,7 +218,7 @@ func (s *Server) Handler() http.Handler {
 		mux.HandleFunc("GET /_shots", s.shots)
 	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { s.notFound(w, r) })
-	return s.logged(secure(compress(mux), func() string {
+	return s.logged(secure(compress(mux), s.opt.Turnstile != nil, func() string {
 		s.mu.RLock()
 		defer s.mu.RUnlock()
 		return s.asset.styleHash
@@ -307,6 +308,7 @@ type pageData struct {
 	FormField    string     // the field the refusal is about: name, email or message; empty for the form as a whole
 	Values       formValues // what was typed, sent back with a refusal
 	FormToken    string
+	TurnstileKey string     // the public key; empty when the check is off
 	Works        []workView // in the order of the stages
 	IndexHeading string
 	Has          map[string]bool // the sections and works that are on this page
@@ -598,6 +600,9 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, lang, slug, 
 	}
 	d.FormError, d.FormField, d.Values = formErrors[code], formField[code], vals
 	d.FormToken = s.mail.token(time.Now())
+	if s.opt.Turnstile != nil {
+		d.TurnstileKey = s.opt.Turnstile.SiteKey
+	}
 	if d.Public {
 		// Always checked with the server (a cheap 200), never served stale: the page changes with the content.
 		w.Header().Set("Cache-Control", "no-cache")
@@ -746,10 +751,15 @@ func (s *Server) beacon(w http.ResponseWriter, r *http.Request) {
 // ---- middleware ----
 
 // secure sets the security headers. styleHash is the CSP source of the page's one inline <style>.
-func secure(next http.Handler, styleHash func() string) http.Handler {
+// turnstile allows Cloudflare's check its script and its frame; without it the page talks to nobody else.
+func secure(next http.Handler, turnstile bool, styleHash func() string) http.Handler {
+	script, frame := "script-src 'self'; ", ""
+	if turnstile {
+		script, frame = "script-src 'self' "+turnstileOrigin+"; ", "frame-src "+turnstileOrigin+"; "
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' "+styleHash()+"; "+
+		h.Set("Content-Security-Policy", "default-src 'self'; "+script+frame+"style-src 'self' "+styleHash()+"; "+
 			"font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; "+
 			"object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")

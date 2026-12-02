@@ -130,6 +130,11 @@ func main() {
 	if token, chat := os.Getenv("TELEGRAM_BOT_TOKEN"), os.Getenv("TELEGRAM_CHAT_ID"); token != "" && chat != "" {
 		notify = &site.Telegram{Token: token, ChatID: chat, Topic: strings.TrimSpace(os.Getenv("TELEGRAM_MESSAGES_TOPIC")), Client: &http.Client{Timeout: 15 * time.Second}}
 	}
+	var turnstile *site.Turnstile
+	if key, secret := strings.TrimSpace(os.Getenv("TURNSTILE_SITE_KEY")), strings.TrimSpace(os.Getenv("TURNSTILE_SECRET")); key != "" && secret != "" {
+		turnstile = &site.Turnstile{SiteKey: key, Secret: secret, Client: &http.Client{Timeout: 8 * time.Second}}
+	}
+	log.Info("contact form", "turnstile", turnstile != nil)
 	// With the same two variables, each page a person opens is announced too (see README, Visit alerts).
 	alerts, status := site.VisitAlertsFromEnv(log)
 	log.Info("visit alerts: " + status)
@@ -137,7 +142,7 @@ func main() {
 		// The email address and the phone number are not in the content, which is public: SITE_EMAIL and SITE_PHONE.
 		Email: strings.TrimSpace(os.Getenv("SITE_EMAIL")), Phone: strings.TrimSpace(os.Getenv("SITE_PHONE")),
 		BaseURL: *baseURL, ContentDir: *contentDir, MediaDir: *mediaDir, DataDir: *dataDir, WebFS: webFS,
-		Dev: *dev, Draft: *draft, TrustProxy: *trustProxy, Notify: notify, Alerts: alerts, Log: log,
+		Dev: *dev, Draft: *draft, TrustProxy: *trustProxy, Notify: notify, Turnstile: turnstile, Alerts: alerts, Log: log,
 	})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
